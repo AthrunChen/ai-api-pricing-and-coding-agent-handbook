@@ -1,0 +1,96 @@
+# AI API Pricing Benchmarks & Coding Agent Troubleshooting Handbook
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Live Web Mirror](https://img.shields.io/badge/GitHub%20Pages-Live%20Handbook-2563eb)](https://athrunchen.github.io/ai-api-pricing-and-coding-agent-handbook/)
+
+> **Live Web Mirror (Interactive Cost Calculator + Bilingual Pages)**: [https://athrunchen.github.io/ai-api-pricing-and-coding-agent-handbook/](https://athrunchen.github.io/ai-api-pricing-and-coding-agent-handbook/)  
+> **中文完整版攻略**：[docs/zh-handbook.md](./docs/zh-handbook.md) · [中文在线镜像页](https://athrunchen.github.io/ai-api-pricing-and-coding-agent-handbook/zh/)
+
+A daily-refreshed, open-source developer field guide combining:
+1. **Live Public AI API Pricing Matrix** — auto-synced from the unauthenticated public catalog (`https://api.ainestracloud.com/api/v1/pricing/public`) comparing **Claude, GPT, DeepSeek, GLM, and Kimi** token & prompt-cache rates.
+2. **Coding Agent Troubleshooting Playbook** — verified fixes for `401`, `404` double-`/v1`, prompt-cache misses, MCP tool-schema token bloat, and async multimodal timeouts across **Claude Code, Codex CLI, Cline, OpenCode, DeepChat, and Gemini CLI**.
+3. **60%–85% Coding Cost-Reduction Recipes** — concrete two-tier model routing & prompt-caching setups using a single unified API key via [Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook).
+
+---
+
+## Live Public Model Pricing Comparison
+
+<!-- LIVE_PRICING_START -->
+
+> Source: public unauthenticated pricing endpoint `https://api.ainestracloud.com/api/v1/pricing/public` (catalog updated `2026-12-24T16:06:46.922126754Z`, 8 flagship models).
+
+| Model ID | Vendor | Protocol | Official Ref (USD/1M In/Out) | Gateway Public (CNY/1M In/Out/Cache) | Savings vs Official | Typical Coding Month (10M in / 2M out / 40M cache) |
+| --- | --- | --- | :---: | :---: | :---: | :---: |
+| `claude-fable-5` | Anthropic | Anthropic / OpenAI | $10 / $50 | ¥14 / ¥70 / ¥1.4 | **80.6%** | ¥336 (vs ¥1728) |
+| `claude-opus-4-8` | Anthropic | Anthropic / OpenAI | $5 / $25 | ¥2 / ¥10 / ¥0.2 | **94.4%** | ¥48 (vs ¥864) |
+| `deepseek-v4-pro` | OpenAI | OpenAI Chat & Responses | $1.32 / $3.96 | ¥0.26 / ¥0.79 / ¥0.01 | **97.2%** | ¥4.58 (vs ¥164.82) |
+| `glm-5.2` | OpenAI | OpenAI Chat & Responses | $1.4 / $4.4 | ¥0.27 / ¥0.86 / ¥0.05 | **97.3%** | ¥6.42 (vs ¥238.96) |
+| `gpt-5.6-luna` | OpenAI | OpenAI Chat & Responses | $0.2 / $1.2 | ¥0.04 / ¥0.24 / ¥0 | **97.2%** | ¥0.88 (vs ¥37.28) |
+| `gpt-5.6-sol` | OpenAI | OpenAI Chat & Responses | $5 / $30 | ¥0.5 / ¥3 / ¥0.05 | **98.6%** | ¥13 (vs ¥936) |
+| `gpt-5.6-terra` | OpenAI | OpenAI Chat & Responses | $2 / $12 | ¥0.2 / ¥1.2 / ¥0.02 | **98.6%** | ¥5.2 (vs ¥374.4) |
+| `kimi-k3` | OpenAI | OpenAI Chat & Responses | $3 / $15 | ¥0.54 / ¥2.7 / ¥0.05 | **97.5%** | ¥12.8 (vs ¥518.4) |
+
+<!-- LIVE_PRICING_END -->
+
+> Check live unauthenticated pricing anytime: `curl -s https://api.ainestracloud.com/api/v1/pricing/public` or visit [Ainestra Cloud Pricing](https://ainestracloud.com/pricing/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook).
+
+---
+
+## Coding Agent Troubleshooting Matrix
+
+| Client / Stack | Frequent Symptom | Root Cause | Verified Fix |
+| --- | --- | --- | --- |
+| **Claude Code** | `401 Invalid API Key` or browser OAuth loop | `ANTHROPIC_AUTH_TOKEN` missing or stale `ANTHROPIC_API_KEY` conflict | Unset stale keys; set `ANTHROPIC_BASE_URL=https://api.ainestracloud.com` (no `/v1`) and `ANTHROPIC_AUTH_TOKEN=sk-...` |
+| **Claude Code** | Prompt cache hit rate near `0%` | Dynamic timestamps or changing git status injected above static system prompt | Keep `CLAUDE.md` and tool schemas immutable at prefix top; inspect live cache ratios with [prompt-cache-radar](https://github.com/AthrunChen/prompt-cache-radar) |
+| **Codex CLI / OpenAI SDK** | `404 Not Found` on `/v1/v1/...` | Client appends `/v1` onto a base URL that already ends with `/v1` (or vice versa) | Use `https://api.ainestracloud.com/v1` for OpenAI-compatible SDKs and `https://api.ainestracloud.com` for native Anthropic SDKs |
+| **Cline / Cursor / DeepChat** | High daily token spend on routine edits | Routing linting, boilerplate, and test tweaks to flagship reasoning models | Pair `claude-fable-5` / `claude-opus-4-8` for architecture with `deepseek-v4-pro` / `glm-5.2` / `kimi-k3` for iterative edits |
+| **MCP Servers** | Context fills before real work starts | 20–50 active MCP tools inject 15k–40k schema tokens on every turn | Run `npx -y github:AthrunChen/mcp-tool-token-budget` and keep only task-relevant MCP servers enabled |
+| **Video / Multimodal APIs** | HTTP timeout on video generation | Video generation runs asynchronously (30s–180s) | Estimate first via `POST /v1/videos/estimate`, submit `POST /v1/videos`, and poll `GET /v1/videos/{id}` with exponential backoff |
+
+---
+
+## Copy-Ready Environment Snippets
+
+```bash
+# Claude Code (Native Anthropic Messages protocol — NO trailing /v1)
+export ANTHROPIC_BASE_URL="https://api.ainestracloud.com"
+export ANTHROPIC_AUTH_TOKEN="your_api_key_here"
+
+# Codex CLI / Cline / OpenCode / LangChain / Promptfoo (OpenAI-compatible — WITH /v1)
+export OPENAI_BASE_URL="https://api.ainestracloud.com/v1"
+export OPENAI_API_KEY="your_api_key_here"
+```
+
+---
+
+## Zero-Install CLI Companion Tools (Direct GitHub Run, No npm Login Required)
+
+| Tool | One-Line Command | Purpose |
+| --- | --- | --- |
+| **coding-agent-env-setup** | `npx -y github:AthrunChen/coding-agent-env-setup doctor` | Diagnose & generate configs for Claude Code, Codex, Cline, Gemini CLI |
+| **ai-model-price-bench** | `npx -y github:AthrunChen/ai-model-price-bench` | Terminal pricing & TTFT benchmark across public models |
+| **prompt-cache-radar** | `npx -y github:AthrunChen/prompt-cache-radar` | Local diagnostic proxy & MCP server measuring real prompt-cache hit rates |
+| **mcp-tool-token-budget** | `npx -y github:AthrunChen/mcp-tool-token-budget` | Audit MCP server JSON tool schema token overhead |
+| **llm-gateway-smoke** | `npx -y github:AthrunChen/llm-gateway-smoke` | CI smoke check for Chat, Responses, Anthropic & Image endpoints |
+| **agent-eval-matrix** | `npx -y github:AthrunChen/agent-eval-matrix` | Multi-model side-by-side latency, cost & assertion evaluator |
+| **multi-agent-gateway-starter** | `npx -y github:AthrunChen/multi-agent-gateway-starter` | Python & TypeScript templates for OpenAI Agents, LangGraph, Pydantic AI & Vercel AI SDK |
+| **ainestra-multimodal-mcp** | `npx -y github:AthrunChen/ainestra-multimodal-mcp` | MCP server for unified Image, Video, Music & 3D generation |
+
+---
+
+## Build & Verify Locally
+
+```bash
+git clone https://github.com/AthrunChen/ai-api-pricing-and-coding-agent-handbook.git
+cd ai-api-pricing-and-coding-agent-handbook
+npm test          # Offline deterministic unit tests (zero network)
+npm run refresh   # Pull latest public pricing & rebuild Markdown + dist/ GitHub Pages mirror
+```
+
+---
+
+## Resources
+
+- **Official Platform**: [Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook)
+- **Developer Documentation**: [docs.ainestracloud.com](https://docs.ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook)
+- **Full OSS Hub**: [github.com/AthrunChen](https://github.com/AthrunChen)

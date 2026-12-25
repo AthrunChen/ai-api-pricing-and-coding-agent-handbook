@@ -1,0 +1,31 @@
+{
+  "name": "ai-api-pricing-and-coding-agent-handbook",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "Living bilingual handbook & GitHub Pages mirror: live AI API token pricing benchmarks, prompt-cache cost recipes, and Coding Agent troubleshooting playbook.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "refresh": "node scripts/refresh.mjs",
+    "build": "node scripts/refresh.mjs --from-file data/public-pricing.json",
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "ai-api-pricing",
+    "coding-agent",
+    "claude-code",
+    "codex-cli",
+    "cline",
+    "prompt-caching",
+    "llm-gateway",
+    "troubleshooting"
+  ],
+  "homepage": "https://athrunchen.github.io/ai-api-pricing-and-coding-agent-handbook/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AthrunChen/ai-api-pricing-and-coding-agent-handbook.git"
+  }
+}

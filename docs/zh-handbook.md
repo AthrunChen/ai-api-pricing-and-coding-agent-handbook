@@ -1,0 +1,44 @@
+# AI API 公开价格对比与 Coding Agent 排障省钱手册（中文版）
+
+> **在线网页版（含交互式月度成本计算器）**：[https://athrunchen.github.io/ai-api-pricing-and-coding-agent-handbook/zh/](https://athrunchen.github.io/ai-api-pricing-and-coding-agent-handbook/zh/)  
+> **官方接入文档**：[docs.ainestracloud.com](https://docs.ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook)
+
+---
+
+## 一、公开模型实时价格对比表
+
+<!-- LIVE_PRICING_START -->
+
+> 数据来源：公开定价接口 `https://api.ainestracloud.com/api/v1/pricing/public`（仅含公开标价，目录更新时间 `2026-12-24T16:06:46.922126754Z`，共 8 款核心模型）。
+
+| 模型 ID | 厂商 | 协议 | 官方参考 (USD/1M 进/出) | 网关公开价 (CNY/1M 进/出/缓存读) | 相对官价节省 | 典型月度开发估算 (10M进/2M出/40M缓读) |
+| --- | --- | --- | :---: | :---: | :---: | :---: |
+| `claude-fable-5` | Anthropic | Anthropic / OpenAI | $10 / $50 | ¥14 / ¥70 / ¥1.4 | **80.6%** | ¥336（官价 ¥1728） |
+| `claude-opus-4-8` | Anthropic | Anthropic / OpenAI | $5 / $25 | ¥2 / ¥10 / ¥0.2 | **94.4%** | ¥48（官价 ¥864） |
+| `deepseek-v4-pro` | OpenAI | OpenAI Chat & Responses | $1.32 / $3.96 | ¥0.26 / ¥0.79 / ¥0.01 | **97.2%** | ¥4.58（官价 ¥164.82） |
+| `glm-5.2` | OpenAI | OpenAI Chat & Responses | $1.4 / $4.4 | ¥0.27 / ¥0.86 / ¥0.05 | **97.3%** | ¥6.42（官价 ¥238.96） |
+| `gpt-5.6-luna` | OpenAI | OpenAI Chat & Responses | $0.2 / $1.2 | ¥0.04 / ¥0.24 / ¥0 | **97.2%** | ¥0.88（官价 ¥37.28） |
+| `gpt-5.6-sol` | OpenAI | OpenAI Chat & Responses | $5 / $30 | ¥0.5 / ¥3 / ¥0.05 | **98.6%** | ¥13（官价 ¥936） |
+| `gpt-5.6-terra` | OpenAI | OpenAI Chat & Responses | $2 / $12 | ¥0.2 / ¥1.2 / ¥0.02 | **98.6%** | ¥5.2（官价 ¥374.4） |
+| `kimi-k3` | OpenAI | OpenAI Chat & Responses | $3 / $15 | ¥0.54 / ¥2.7 / ¥0.05 | **97.5%** | ¥12.8（官价 ¥518.4） |
+
+<!-- LIVE_PRICING_END -->
+
+---
+
+## 二、Coding Agent 高频报错排障速查
+
+1. **Claude Code 报 `401` 或反复跳转登录页**：检查是否混用了旧的 `ANTHROPIC_API_KEY`，建议统一清理后配置 `ANTHROPIC_BASE_URL="https://api.ainestracloud.com"`（**不要加 `/v1`**）与 `ANTHROPIC_AUTH_TOKEN`。
+2. **Codex CLI / OpenAI SDK 报 `404`（双 `/v1/v1`）**：OpenAI 兼容客户端配置 `https://api.ainestracloud.com/v1`，Anthropic 原生客户端配置 `https://api.ainestracloud.com`。
+3. **长对话 Prompt Cache 命中率偏低**：将固定规则（`CLAUDE.md` / 架构约束）放在 System Prompt 顶部，避免每轮在头部插入动态时间或临时摘要；可使用 [prompt-cache-radar](https://github.com/AthrunChen/prompt-cache-radar) 本地观测实际缓存命中率。
+4. **MCP 工具过多导致上下文瞬间爆满**：每个 MCP 工具的 JSON Schema 每轮都会计入输入 Token；建议先跑 `npx -y github:AthrunChen/mcp-tool-token-budget` 清理低频工具。
+5. **多模态视频生成超时**：视频接口为异步长任务，先调用 `POST /v1/videos/estimate` 预估费用，再 `POST /v1/videos` 提交任务并按指数退避轮询状态。
+
+---
+
+## 三、分层路由降本实战（省 60%–85%）
+
+- **架构设计与疑难排障**：`claude-fable-5` / `claude-opus-4-8`（强推理 + 稳定缓存命中）。
+- **高频改代码、补单测、文档生成**：`deepseek-v4-pro` / `glm-5.2` / `kimi-k3`（低单价高吞吐）。
+- **OpenAI 生态与结构化输出**：`gpt-5.6-luna` / `gpt-5.6-sol` / `gpt-5.6-terra`。
+- **一键获取多协议统一 Key**：[前往 Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook)。

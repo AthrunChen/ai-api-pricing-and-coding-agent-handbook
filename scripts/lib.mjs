@@ -1,0 +1,616 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+
+export const SITE_URL =
+  "https://athrunchen.github.io/ai-api-pricing-and-coding-agent-handbook";
+export const REPO_URL =
+  "https://github.com/AthrunChen/ai-api-pricing-and-coding-agent-handbook";
+export const UTM_SUFFIX =
+  "?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook";
+export const AINESTRA_HOME = `https://ainestracloud.com/${UTM_SUFFIX}`;
+export const AINESTRA_DOCS = `https://docs.ainestracloud.com/${UTM_SUFFIX}`;
+export const AINESTRA_PRICING = `https://ainestracloud.com/pricing/${UTM_SUFFIX}`;
+
+function round2(n) {
+  const num = Number(n);
+  if (!Number.isFinite(num)) return null;
+  return Math.round(num * 100) / 100;
+}
+
+function pickRates(obj) {
+  if (!obj || typeof obj !== "object") return {};
+  const out = {};
+  for (const key of ["input", "output", "cache_read", "cache_write_5m", "cache_write_1h"]) {
+    if (obj[key] !== undefined && obj[key] !== null) {
+      const val = round2(obj[key]);
+      if (val !== null) out[key] = val;
+    }
+  }
+  return out;
+}
+
+/**
+ * Strictly allowlist public model pricing fields.
+ * Never retains internal group IDs, group labels, or non-public metadata.
+ */
+export function sanitizePublicPricing(raw) {
+  const data = raw && typeof raw === "object" && raw.data ? raw.data : raw;
+  if (!data || !Array.isArray(data.models)) {
+    throw new Error("Invalid public pricing payload: missing data.models array");
+  }
+
+  const models = data.models
+    .filter((m) => m && typeof m.name === "string" && m.name.trim().length > 0)
+    .map((m) => ({
+      name: String(m.name).trim(),
+      provider: String(m.provider || "Unknown").trim(),
+      platform: String(m.platform || "openai").trim().toLowerCase(),
+      source_usd_per_million: pickRates(m.source_usd_per_million),
+      official_cny_per_million: pickRates(m.official_cny_per_million),
+      gateway_cny_per_million: pickRates(m.gateway_cny_per_million),
+      savings_percent: round2(m.savings_percent),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  return {
+    schema_version: 1,
+    source_endpoint: "https://api.ainestracloud.com/api/v1/pricing/public",
+    unit: "per_1m_tokens",
+    currency: String(data.currency || "CNY"),
+    reference_currency: String(data.reference_currency || "USD"),
+    reference_usd_to_cny_rate: round2(data.reference_usd_to_cny_exchange_rate ?? 7.2),
+    catalog_updated_at: String(data.price_catalog_updated_at || data.catalog_updated_at || "unknown"),
+    model_count: models.length,
+    models,
+  };
+}
+
+export function computeContentHash(sanitized) {
+  return crypto
+    .createHash("sha256")
+    .update(JSON.stringify(sanitized))
+    .digest("hex")
+    .slice(0, 16);
+}
+
+function fmtNum(v, prefix = "") {
+  if (v === undefined || v === null || !Number.isFinite(Number(v))) return "—";
+  const num = Number(v);
+  const str = Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/0$/, "");
+  return `${prefix}${str}`;
+}
+
+export function estimateCodingWorkloadCny(model, { inputM = 10, outputM = 2, cacheReadM = 40 } = {}) {
+  const gw = model.gateway_cny_per_million || {};
+  const off = model.official_cny_per_million || {};
+  const gwCost =
+    (gw.input || 0) * inputM +
+    (gw.output || 0) * outputM +
+    (gw.cache_read ?? gw.input ?? 0) * cacheReadM;
+  const offCost =
+    (off.input || 0) * inputM +
+    (off.output || 0) * outputM +
+    (off.cache_read ?? off.input ?? 0) * cacheReadM;
+  return {
+    gateway_cny: round2(gwCost),
+    official_cny: round2(offCost),
+    saved_cny: round2(offCost - gwCost),
+  };
+}
+
+export function renderMarkdownPricingSection(sanitized, lang = "en") {
+  const isZh = lang === "zh";
+  const headers = isZh
+    ? "| 模型 ID | 厂商 | 协议 | 官方参考 (USD/1M 进/出) | 网关公开价 (CNY/1M 进/出/缓存读) | 相对官价节省 | 典型月度开发估算 (10M进/2M出/40M缓读) |"
+    : "| Model ID | Vendor | Protocol | Official Ref (USD/1M In/Out) | Gateway Public (CNY/1M In/Out/Cache) | Savings vs Official | Typical Coding Month (10M in / 2M out / 40M cache) |";
+
+  const rows = sanitized.models.map((m) => {
+    const usdIn = fmtNum(m.source_usd_per_million.input, "$");
+    const usdOut = fmtNum(m.source_usd_per_million.output, "$");
+    const gwIn = fmtNum(m.gateway_cny_per_million.input, "¥");
+    const gwOut = fmtNum(m.gateway_cny_per_million.output, "¥");
+    const gwCache = fmtNum(m.gateway_cny_per_million.cache_read, "¥");
+    const sav = m.savings_percent !== null ? `**${m.savings_percent.toFixed(1)}%**` : "—";
+    const est = estimateCodingWorkloadCny(m);
+    const estStr = isZh
+      ? `¥${est.gateway_cny}（官价 ¥${est.official_cny}）`
+      : `¥${est.gateway_cny} (vs ¥${est.official_cny})`;
+    const proto = m.platform === "anthropic" ? "Anthropic / OpenAI" : "OpenAI Chat & Responses";
+    return `| \`${m.name}\` | ${m.provider} | ${proto} | ${usdIn} / ${usdOut} | ${gwIn} / ${gwOut} / ${gwCache} | ${sav} | ${estStr} |`;
+  });
+
+  const caption = isZh
+    ? `> 数据来源：公开定价接口 \`https://api.ainestracloud.com/api/v1/pricing/public\`（仅含公开标价，目录更新时间 \`${sanitized.catalog_updated_at}\`，共 ${sanitized.model_count} 款核心模型）。`
+    : `> Source: public unauthenticated pricing endpoint \`https://api.ainestracloud.com/api/v1/pricing/public\` (catalog updated \`${sanitized.catalog_updated_at}\`, ${sanitized.model_count} flagship models).`;
+
+  return [
+    caption,
+    "",
+    headers,
+    "| --- | --- | --- | :---: | :---: | :---: | :---: |",
+    ...rows,
+  ].join("\n");
+}
+
+export function replaceMarkedSection(markdown, startMarker, endMarker, replacement) {
+  const startIdx = markdown.indexOf(startMarker);
+  const endIdx = markdown.indexOf(endMarker);
+  if (startIdx === -1 || endIdx === -1 || endIdx < startIdx) {
+    throw new Error(`Missing marker pair ${startMarker} .. ${endMarker}`);
+  }
+  const before = markdown.slice(0, startIdx + startMarker.length);
+  const after = markdown.slice(endIdx);
+  return `${before}\n\n${replacement.trim()}\n\n${after}`;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+const SHARED_CSS = `
+:root {
+  color-scheme: light dark;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --green: #059669;
+  --green-soft: rgba(5, 150, 105, 0.12);
+  --code-bg: #0f172a;
+  --code-fg: #e2e8f0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #090d16;
+    --surface: #111827;
+    --border: #1f2937;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+    --accent-soft: rgba(96, 165, 250, 0.14);
+    --green: #34d399;
+    --green-soft: rgba(52, 211, 153, 0.14);
+    --code-bg: #030712;
+    --code-fg: #e5e7eb;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans SC", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 24px 20px 64px; }
+header.top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+}
+.brand { font-weight: 700; font-size: 1.05rem; color: var(--text); }
+nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.92rem; }
+.hero {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 28px; margin-bottom: 24px;
+}
+.hero h1 { margin: 0 0 10px; font-size: clamp(1.5rem, 3vw, 2.15rem); line-height: 1.25; }
+.hero p { margin: 0 0 18px; color: var(--muted); max-width: 78ch; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-block; padding: 9px 16px; border-radius: 9px; font-weight: 600; font-size: 0.92rem;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+}
+.btn.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 20px 0; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+}
+.card h3 { margin: 0 0 8px; font-size: 1.02rem; }
+.card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+  background: var(--green-soft); color: var(--green);
+}
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+th { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+tr:last-child td { border-bottom: none; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; }
+pre {
+  background: var(--code-bg); color: var(--code-fg); padding: 14px 16px; border-radius: 10px;
+  overflow-x: auto; font-size: 0.86rem; line-height: 1.5;
+}
+.calc {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin: 24px 0;
+}
+.calc-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.calc label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 4px; }
+.calc input, .calc select {
+  width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text); font-size: 0.94rem;
+}
+.calc-out { font-size: 1.05rem; font-weight: 600; padding-top: 8px; }
+footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.86rem; }
+`;
+
+function layoutHtml({ title, description, canonical, lang = "en", jsonLd, bodyHtml, basePrefix = "." }) {
+  const ldScript = jsonLd
+    ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`
+    : "";
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(title)}</title>
+  <meta name="description" content="${escapeHtml(description)}">
+  <link rel="canonical" href="${escapeHtml(canonical)}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${escapeHtml(title)}">
+  <meta property="og:description" content="${escapeHtml(description)}">
+  <meta property="og:url" content="${escapeHtml(canonical)}">
+  <style>${SHARED_CSS}</style>
+  ${ldScript}
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="${basePrefix}/">AI API Pricing &amp; Coding Agent Handbook</a>
+      <nav>
+        <a href="${basePrefix}/">EN Home</a>
+        <a href="${basePrefix}/zh/">中文攻略</a>
+        <a href="${basePrefix}/pricing/">Live Pricing</a>
+        <a href="${basePrefix}/troubleshooting/">Troubleshooting</a>
+        <a href="${REPO_URL}">GitHub Repo</a>
+        <a href="${AINESTRA_DOCS}">API Docs</a>
+      </nav>
+    </header>
+    ${bodyHtml}
+    <footer>
+      MIT Licensed open-source handbook maintained at <a href="${REPO_URL}">AthrunChen/ai-api-pricing-and-coding-agent-handbook</a>.
+      Live public pricing synced from <code>https://api.ainestracloud.com/api/v1/pricing/public</code>.
+      <a href="${AINESTRA_HOME}">Explore Ainestra Cloud</a> · <a href="${AINESTRA_PRICING}">Official Pricing Page</a>
+    </footer>
+  </div>
+</body>
+</html>
+`;
+}
+
+function renderHtmlPricingTable(sanitized, isZh = false) {
+  const rows = sanitized.models
+    .map((m) => {
+      const est = estimateCodingWorkloadCny(m);
+      return `<tr>
+        <td><code>${escapeHtml(m.name)}</code></td>
+        <td>${escapeHtml(m.provider)}</td>
+        <td>${escapeHtml(m.platform === "anthropic" ? "Anthropic / OpenAI" : "OpenAI Chat & Responses")}</td>
+        <td>${escapeHtml(fmtNum(m.source_usd_per_million.input, "$"))} / ${escapeHtml(fmtNum(m.source_usd_per_million.output, "$"))}</td>
+        <td>${escapeHtml(fmtNum(m.gateway_cny_per_million.input, "¥"))} / ${escapeHtml(fmtNum(m.gateway_cny_per_million.output, "¥"))} / ${escapeHtml(fmtNum(m.gateway_cny_per_million.cache_read, "¥"))}</td>
+        <td><span class="badge">${m.savings_percent !== null ? `${m.savings_percent.toFixed(1)}%` : "—"}</span></td>
+        <td>¥${est.gateway_cny} <small style="color:var(--muted)">(${isZh ? "官价" : "vs"} ¥${est.official_cny})</small></td>
+      </tr>`;
+    })
+    .join("\n");
+
+  return `<div class="table-wrap"><table>
+    <thead><tr>
+      <th>${isZh ? "模型 ID" : "Model ID"}</th>
+      <th>${isZh ? "厂商" : "Vendor"}</th>
+      <th>${isZh ? "协议" : "Protocol"}</th>
+      <th>${isZh ? "官价参考 (USD/1M)" : "Official Ref (USD/1M)"}</th>
+      <th>${isZh ? "网关价 (CNY/1M 进/出/缓读)" : "Gateway (CNY/1M In/Out/Cache)"}</th>
+      <th>${isZh ? "节省" : "Savings"}</th>
+      <th>${isZh ? "典型开发月度估算" : "Est. Coding Month"}</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+}
+
+function renderCalculatorHtml(sanitized, isZh = false) {
+  const opts = sanitized.models
+    .map((m) => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)} (${escapeHtml(m.provider)})</option>`)
+    .join("");
+  const payloadJson = JSON.stringify(sanitized.models);
+  return `<section class="calc">
+    <h3>${isZh ? "交互式 Coding Agent 月度成本计算器" : "Interactive Coding Agent Monthly Cost Calculator"}</h3>
+    <div class="calc-controls">
+      <div><label for="mSel">${isZh ? "选择模型" : "Model"}</label><select id="mSel">${opts}</select></div>
+      <div><label for="inM">${isZh ? "未缓存输入 (M tokens)" : "Uncached Input (M tokens)"}</label><input id="inM" type="number" min="0" step="1" value="10"></div>
+      <div><label for="outM">${isZh ? "输出 (M tokens)" : "Output (M tokens)"}</label><input id="outM" type="number" min="0" step="0.5" value="2"></div>
+      <div><label for="caM">${isZh ? "缓存命中读 (M tokens)" : "Cache Read (M tokens)"}</label><input id="caM" type="number" min="0" step="5" value="40"></div>
+    </div>
+    <div id="calcOut" class="calc-out"></div>
+    <script>
+      (function(){
+        const models = ${payloadJson};
+        const sel = document.getElementById("mSel");
+        const inM = document.getElementById("inM");
+        const outM = document.getElementById("outM");
+        const caM = document.getElementById("caM");
+        const out = document.getElementById("calcOut");
+        function upd(){
+          const m = models.find(x => x.name === sel.value) || models[0];
+          const i = Math.max(0, Number(inM.value) || 0);
+          const o = Math.max(0, Number(outM.value) || 0);
+          const c = Math.max(0, Number(caM.value) || 0);
+          const gw = (m.gateway_cny_per_million.input||0)*i + (m.gateway_cny_per_million.output||0)*o + (m.gateway_cny_per_million.cache_read ?? m.gateway_cny_per_million.input ?? 0)*c;
+          const off = (m.official_cny_per_million.input||0)*i + (m.official_cny_per_million.output||0)*o + (m.official_cny_per_million.cache_read ?? m.official_cny_per_million.input ?? 0)*c;
+          const sav = off > 0 ? ((1 - gw/off)*100).toFixed(1) : "0.0";
+          out.textContent = ${isZh ? '`预估网关费用：¥${gw.toFixed(2)} / 月（官价约 ¥${off.toFixed(2)}，节省 ${sav}%）`' : '`Estimated Gateway Cost: ¥${gw.toFixed(2)} / month (Official ref ¥${off.toFixed(2)}, save ${sav}%)`'};
+        }
+        [sel, inM, outM, caM].forEach(el => el.addEventListener("input", upd));
+        upd();
+      })();
+    </script>
+  </section>`;
+}
+
+const TROUBLESHOOTING_ITEMS = [
+  {
+    tool: "Claude Code",
+    symptom: "HTTP 401 Invalid API Key or fallback to Anthropic login prompt",
+    cause: "ANTHROPIC_AUTH_TOKEN missing or conflicting ANTHROPIC_API_KEY exported from an older shell profile.",
+    fix: "Unset stale keys and export ANTHROPIC_BASE_URL=https://api.ainestracloud.com + ANTHROPIC_AUTH_TOKEN=sk-...",
+  },
+  {
+    tool: "Claude Code",
+    symptom: "Prompt cache hit rate stays near 0% on multi-turn coding sessions",
+    cause: "Dynamic timestamps or volatile git diffs injected at the top of system prompts bust the prefix hash.",
+    fix: "Keep CLAUDE.md and tool definitions static at prefix top; inspect live cache ratios with AthrunChen/prompt-cache-radar.",
+  },
+  {
+    tool: "Codex CLI / OpenAI SDK",
+    symptom: "HTTP 404 Not Found on /v1/v1/chat/completions or /v1/v1/responses",
+    cause: "Double /v1 path suffix when client automatically appends /v1 to an already-versioned base URL.",
+    fix: "Check client docs: OpenAI SDK expects https://api.ainestracloud.com/v1, whereas Anthropic SDK expects https://api.ainestracloud.com (no trailing /v1).",
+  },
+  {
+    tool: "Cline / Cursor / DeepChat",
+    symptom: "Model ID rejected or unexpected billing tier on large refactors",
+    cause: "Hardcoded legacy model ID or routing routine lint/test fixes to a flagship reasoning model.",
+    fix: "Use tiered routing: claude-fable-5 or claude-opus-4-8 for architecture planning, deepseek-v4-pro / glm-5.2 / kimi-k3 for iterative edits.",
+  },
+  {
+    tool: "MCP Tool Servers",
+    symptom: "Context window fills rapidly before first user prompt completes",
+    cause: "Dozens of verbose MCP JSON tool schemas consume 15k–40k input tokens on every single turn.",
+    fix: "Audit active MCP tool schema footprint with npx -y github:AthrunChen/mcp-tool-token-budget and disable unused servers.",
+  },
+  {
+    tool: "Multimodal Video / Image",
+    symptom: "Gateway timeout on synchronous video generation requests",
+    cause: "Video generation runs asynchronously (30s–180s); synchronous HTTP clients time out prematurely.",
+    fix: "Quote first with POST /v1/videos/estimate, submit async POST /v1/videos, and poll GET /v1/videos/{id} with exponential backoff.",
+  },
+];
+
+export function renderSite(sanitized, outDir) {
+  fs.mkdirSync(path.join(outDir, "zh"), { recursive: true });
+  fs.mkdirSync(path.join(outDir, "pricing"), { recursive: true });
+  fs.mkdirSync(path.join(outDir, "troubleshooting"), { recursive: true });
+
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: "How do I cut Claude Code and Codex CLI API bills by 60-85%?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Combine prompt-prefix caching hygiene (static CLAUDE.md + pruned MCP schemas), two-tier model routing (flagship models for architecture, DeepSeek/GLM/Kimi for repetitive edits), and a unified multi-protocol gateway with public pricing.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Why does Claude Code or OpenAI SDK return 404 on custom gateways?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "OpenAI-compatible clients expect https://api.ainestracloud.com/v1 while Anthropic Messages SDKs expect https://api.ainestracloud.com without a trailing /v1; doubling /v1 causes 404 errors.",
+        },
+      },
+    ],
+  };
+
+  const enBody = `
+    <section class="hero">
+      <h1>AI API Pricing Benchmarks &amp; Coding Agent Troubleshooting Handbook</h1>
+      <p>Daily-refreshed, open-source developer field guide comparing live public LLM API token pricing across Claude, GPT, DeepSeek, GLM, and Kimi—paired with battle-tested Claude Code, Codex CLI, Cline, OpenCode, and DeepChat cost-saving &amp; troubleshooting recipes.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="${AINESTRA_HOME}">Get Unified API Key</a>
+        <a class="btn" href="./pricing/">Full Pricing Matrix</a>
+        <a class="btn" href="./troubleshooting/">Troubleshooting Matrix</a>
+        <a class="btn" href="./zh/">切换中文攻略</a>
+      </div>
+    </section>
+
+    <h2>Live Public Model Pricing (${sanitized.model_count} Flagship Models)</h2>
+    <p style="color:var(--muted)">Catalog updated: <code>${escapeHtml(sanitized.catalog_updated_at)}</code> · Public unauthenticated feed: <code>https://api.ainestracloud.com/api/v1/pricing/public</code></p>
+    ${renderHtmlPricingTable(sanitized, false)}
+    ${renderCalculatorHtml(sanitized, false)}
+
+    <h2>Zero-Friction Quickstart (No npm Login Needed)</h2>
+    <pre><code># 1. Verify environment &amp; generate configs for Claude Code / Codex / Cline / Gemini CLI
+npx -y github:AthrunChen/coding-agent-env-setup doctor
+
+# 2. Benchmark live pricing &amp; latency from terminal
+npx -y github:AthrunChen/ai-model-price-bench
+
+# 3. Audit MCP tool schema token overhead before starting long agent sessions
+npx -y github:AthrunChen/mcp-tool-token-budget</code></pre>
+
+    <h2>Core Cost-Saving Playbook</h2>
+    <div class="grid">
+      <div class="card"><h3>1. Two-Tier Model Routing</h3><p>Use <code>claude-fable-5</code> or <code>claude-opus-4-8</code> strictly for specs and hard debugging; route mechanical refactors, unit tests, and docs to <code>deepseek-v4-pro</code>, <code>glm-5.2</code>, or <code>kimi-k3</code>.</p></div>
+      <div class="card"><h3>2. Protect Prompt Cache Prefixes</h3><p>Keep system prompts, rules, and MCP schemas immutable across turns so 70–90% of input tokens hit cache read rates (up to 90% cheaper than uncached input).</p></div>
+      <div class="card"><h3>3. One Key Across 3 Protocols</h3><p>Route OpenAI Chat/Responses (<code>/v1</code>), Anthropic Messages (<code>/v1/messages</code>), and Gemini endpoints plus Image/Video/Music/3D APIs under a single API key.</p></div>
+    </div>
+  `;
+
+  const zhBody = `
+    <section class="hero">
+      <h1>AI API 公开价格对比与 Coding Agent 省钱排障手册</h1>
+      <p>每日自动同步公开定价接口的开源活文档：覆盖 Claude、GPT、DeepSeek、GLM、Kimi 实时 Token 与缓存价格对比，以及 Claude Code、Codex CLI、Cline、OpenCode、DeepChat 高频报错排障与降本实战方案。</p>
+      <div class="cta-row">
+        <a class="btn primary" href="${AINESTRA_HOME}">前往 Ainestra Cloud 获取统一 Key</a>
+        <a class="btn" href="${AINESTRA_DOCS}">阅读中文接入文档</a>
+        <a class="btn" href="../troubleshooting/">完整报错排障表</a>
+        <a class="btn" href="../">English Edition</a>
+      </div>
+    </section>
+
+    <h2>公开模型实时价格对比（共 ${sanitized.model_count} 款核心模型）</h2>
+    <p style="color:var(--muted)">公开目录更新时间：<code>${escapeHtml(sanitized.catalog_updated_at)}</code> · 零登录公开接口：<code>https://api.ainestracloud.com/api/v1/pricing/public</code></p>
+    ${renderHtmlPricingTable(sanitized, true)}
+    ${renderCalculatorHtml(sanitized, true)}
+
+    <h2>Coding Agent 一键配置模板（Claude Code / Codex / OpenAI SDK）</h2>
+    <pre><code># Claude Code（Anthropic 原生协议，注意不要带尾部 /v1）
+export ANTHROPIC_BASE_URL="https://api.ainestracloud.com"
+export ANTHROPIC_AUTH_TOKEN="你的_API_KEY"
+
+# Codex CLI / Cline / OpenAI SDK（OpenAI 兼容协议，需带 /v1）
+export OPENAI_BASE_URL="https://api.ainestracloud.com/v1"
+export OPENAI_API_KEY="你的_API_KEY"</code></pre>
+
+    <h2>四大核心省钱策略</h2>
+    <div class="grid">
+      <div class="card"><h3>1. 分层路由架构</h3><p>架构设计与疑难排障用 <code>claude-fable-5</code> / <code>claude-opus-4-8</code>；日常改代码、补单测、写文档切换 <code>deepseek-v4-pro</code> / <code>glm-5.2</code> / <code>kimi-k3</code>，整体月账单立省 60%–85%。</p></div>
+      <div class="card"><h3>2. 稳住 Prompt Cache 前缀</h3><p>避免在 System Prompt 顶部注入动态时间戳或每次变化的摘要；配合 <code>prompt-cache-radar</code> 实时观测缓存命中率。</p></div>
+      <div class="card"><h3>3. 清理冗余 MCP 工具定义</h3><p>开启过多 MCP Server 会导致每轮对话白烧 2–4 万 Token；用 <code>mcp-tool-token-budget</code> 审计并按需开启。</p></div>
+      <div class="card"><h3>4. 多模态异步任务先估价再提交</h3><p>视频生成先调 <code>POST /v1/videos/estimate</code> 确认预估费用，再异步提交轮询，避免超时重试造成重复计费。</p></div>
+    </div>
+  `;
+
+  const pricingBody = `
+    <section class="hero">
+      <h1>Live Multimodal &amp; LLM API Pricing Matrix</h1>
+      <p>Automatically rebuilt from Ainestra Cloud's public unauthenticated pricing catalog (<code>${escapeHtml(sanitized.catalog_updated_at)}</code>). Covers text, prompt caching, and unified protocol notes across OpenAI, Anthropic, and Gemini wire formats.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="${AINESTRA_PRICING}">Official Live Pricing Page</a>
+        <a class="btn" href="${AINESTRA_DOCS}">Protocol Reference</a>
+      </div>
+    </section>
+    ${renderHtmlPricingTable(sanitized, false)}
+    ${renderCalculatorHtml(sanitized, false)}
+    <h2>Protocol &amp; Endpoint Quick Reference</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Capability</th><th>Base URL / Endpoint</th><th>Compatible SDKs &amp; Clients</th></tr></thead>
+      <tbody>
+        <tr><td>OpenAI Chat &amp; Responses</td><td><code>https://api.ainestracloud.com/v1</code></td><td>OpenAI SDK, Codex CLI, Cline, DeepChat, LangChain, Promptfoo</td></tr>
+        <tr><td>Anthropic Messages</td><td><code>https://api.ainestracloud.com</code></td><td>Anthropic SDK, Claude Code, ChatAnthropic</td></tr>
+        <tr><td>Image Generation &amp; Edit</td><td><code>POST /v1/images/generations</code></td><td>OpenAI Images SDK, Promptfoo, Storyboard Asset Kit</td></tr>
+        <tr><td>Async Video &amp; Estimate</td><td><code>POST /v1/videos/estimate</code> · <code>/v1/videos</code></td><td>Ainestra CLI, Toonflow Media Bridge, HyperFrames AI Assets</td></tr>
+      </tbody>
+    </table></div>
+  `;
+
+  const troubleRows = TROUBLESHOOTING_ITEMS.map(
+    (it) => `<tr>
+      <td><strong>${escapeHtml(it.tool)}</strong></td>
+      <td>${escapeHtml(it.symptom)}</td>
+      <td style="white-space:normal;min-width:220px">${escapeHtml(it.cause)}</td>
+      <td style="white-space:normal;min-width:260px">${escapeHtml(it.fix)}</td>
+    </tr>`
+  ).join("\n");
+
+  const troubleBody = `
+    <section class="hero">
+      <h1>Coding Agent &amp; API Gateway Troubleshooting Playbook</h1>
+      <p>Actionable diagnostics for the most common <code>401</code>, <code>404</code>, cache-miss, context-bloat, and async-timeout issues across Claude Code, Codex CLI, Cline, DeepChat, and MCP tool stacks.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/AthrunChen/coding-agent-env-setup">Run Automated Env Doctor</a>
+        <a class="btn" href="${AINESTRA_DOCS}">Official Client Guides</a>
+      </div>
+    </section>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Client / Stack</th><th>Symptom</th><th>Root Cause</th><th>Verified Fix</th></tr></thead>
+      <tbody>${troubleRows}</tbody>
+    </table></div>
+  `;
+
+  fs.writeFileSync(
+    path.join(outDir, "index.html"),
+    layoutHtml({
+      title: "AI API Pricing Benchmarks & Coding Agent Handbook (Live)",
+      description:
+        "Live public AI API pricing comparison for Claude, GPT, DeepSeek, GLM, and Kimi plus Claude Code, Codex CLI, Cline, and MCP cost-saving troubleshooting guides.",
+      canonical: `${SITE_URL}/`,
+      lang: "en",
+      jsonLd: faqJsonLd,
+      bodyHtml: enBody,
+      basePrefix: ".",
+    })
+  );
+
+  fs.writeFileSync(
+    path.join(outDir, "zh", "index.html"),
+    layoutHtml({
+      title: "AI API 公开价格对比与 Coding Agent 省钱排障手册",
+      description:
+        "每日同步公开定价接口的 AI API 价格对比表与 Claude Code、Codex CLI、Cline、DeepChat 排障省钱指南。",
+      canonical: `${SITE_URL}/zh/`,
+      lang: "zh-Hans",
+      jsonLd: faqJsonLd,
+      bodyHtml: zhBody,
+      basePrefix: "..",
+    })
+  );
+
+  fs.writeFileSync(
+    path.join(outDir, "pricing", "index.html"),
+    layoutHtml({
+      title: "Live AI API Token & Cache Pricing Matrix — Handbook",
+      description:
+        "Compare live public input, output, and prompt-cache token pricing across Anthropic Claude, OpenAI GPT, DeepSeek, GLM, and Kimi.",
+      canonical: `${SITE_URL}/pricing/`,
+      lang: "en",
+      bodyHtml: pricingBody,
+      basePrefix: "..",
+    })
+  );
+
+  fs.writeFileSync(
+    path.join(outDir, "troubleshooting", "index.html"),
+    layoutHtml({
+      title: "Coding Agent Troubleshooting Playbook — Claude Code, Codex, Cline & MCP",
+      description:
+        "Fix 401/404 base URL errors, prompt-cache misses, MCP tool token bloat, and async multimodal timeouts in minutes.",
+      canonical: `${SITE_URL}/troubleshooting/`,
+      lang: "en",
+      jsonLd: faqJsonLd,
+      bodyHtml: troubleBody,
+      basePrefix: "..",
+    })
+  );
+
+  const todayDate = sanitized.catalog_updated_at.slice(0, 10) || "2026-12-25";
+  const urls = [`${SITE_URL}/`, `${SITE_URL}/zh/`, `${SITE_URL}/pricing/`, `${SITE_URL}/troubleshooting/`];
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${todayDate}</lastmod></url>`).join("\n")}
+</urlset>
+`;
+  fs.writeFileSync(path.join(outDir, "sitemap.xml"), sitemap);
+  fs.writeFileSync(
+    path.join(outDir, "robots.txt"),
+    `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`
+  );
+  fs.writeFileSync(
+    path.join(outDir, "llms.txt"),
+    `# AI API Pricing & Coding Agent Handbook\n\n> Open-source bilingual handbook tracking live public LLM API token pricing, prompt-cache cost recipes, and Coding Agent troubleshooting.\n\n## Pages\n- [English Handbook](${SITE_URL}/)\n- [Chinese Handbook](${SITE_URL}/zh/)\n- [Live Pricing Matrix](${SITE_URL}/pricing/)\n- [Troubleshooting Playbook](${SITE_URL}/troubleshooting/)\n- [GitHub Repository](${REPO_URL})\n- [Ainestra Cloud API Docs](${AINESTRA_DOCS})\n`
+  );
+  fs.writeFileSync(path.join(outDir, ".nojekyll"), "");
+}
