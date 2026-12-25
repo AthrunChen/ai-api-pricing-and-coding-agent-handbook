@@ -42,3 +42,11 @@
 - **高频改代码、补单测、文档生成**：`deepseek-v4-pro` / `glm-5.2` / `kimi-k3`（低单价高吞吐）。
 - **OpenAI 生态与结构化输出**：`gpt-5.6-luna` / `gpt-5.6-sol` / `gpt-5.6-terra`。
 - **一键获取多协议统一 Key**：[前往 Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook)。
+
+---
+
+## 四、已合入官方生态直连入口（免手写配置）
+
+- **Dify 官方插件市场（已合入）**：在 Dify 插件市场搜索安装 `athrunchen/ainestra`（[`langgenius/dify-plugins#4512`](https://github.com/langgenius/dify-plugins/pull/4512)，支持多分组 `route_slug/model`、`Retry-After` 重试与主备容灾切换）。
+- **DeepChat 桌面客户端（已合入原生内置）**：在 DeepChat 内置供应商列表中直接选择 **Ainestra Cloud** 填入 API Key 即可使用（[`ThinkInAIXYZ/deepchat#2793`](https://github.com/ThinkInAIXYZ/deepchat/pull/2793)）。
+- **MCP 多模态服务器（`v1.2.0` 已收录 Glama & TensorBlock）**：直接运行 `npx -y github:AthrunChen/ainestra-multimodal-mcp`，解锁 10 个带 MCP `2025-03-26` 注解的视频/生图/音乐/3D/免 Key 比价工具。

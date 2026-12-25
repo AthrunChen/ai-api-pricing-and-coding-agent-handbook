@@ -452,6 +452,13 @@ npx -y github:AthrunChen/ai-model-price-bench
 # 3. Audit MCP tool schema token overhead before starting long agent sessions
 npx -y github:AthrunChen/mcp-tool-token-budget</code></pre>
 
+    <h2>Verified Official Ecosystem Integrations (Live &amp; Merged)</h2>
+    <div class="grid">
+      <div class="card"><h3>Official Dify Marketplace</h3><p>Install <code>athrunchen/ainestra</code> directly inside Dify (<a href="https://github.com/langgenius/dify-plugins/pull/4512">PR #4512 merged</a>) with multi-group <code>route_slug/model</code> routing, <code>Retry-After</code> retries, and <code>fallback_model</code> failover.</p></div>
+      <div class="card"><h3>DeepChat Native Provider</h3><p>Built straight into DeepChat (<a href="https://github.com/ThinkInAIXYZ/deepchat/pull/2793">PR #2793 merged</a>) — pick <strong>Ainestra Cloud</strong> from the provider list and paste your API key.</p></div>
+      <div class="card"><h3>Glama &amp; TensorBlock MCP</h3><p>Run <code>npx -y github:AthrunChen/ainestra-multimodal-mcp</code> (<code>v1.2.0</code>, 10 MCP <code>2025-03-26</code> annotated tools; <a href="https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp">Glama listed</a>).</p></div>
+    </div>
+
     <h2>Core Cost-Saving Playbook</h2>
     <div class="grid">
       <div class="card"><h3>1. Two-Tier Model Routing</h3><p>Use <code>claude-fable-5</code> or <code>claude-opus-4-8</code> strictly for specs and hard debugging; route mechanical refactors, unit tests, and docs to <code>deepseek-v4-pro</code>, <code>glm-5.2</code>, or <code>kimi-k3</code>.</p></div>
@@ -485,6 +492,13 @@ export ANTHROPIC_AUTH_TOKEN="你的_API_KEY"
 # Codex CLI / Cline / OpenAI SDK（OpenAI 兼容协议，需带 /v1）
 export OPENAI_BASE_URL="https://api.ainestracloud.com/v1"
 export OPENAI_API_KEY="你的_API_KEY"</code></pre>
+
+    <h2>已合入官方生态直连入口（免手写配置）</h2>
+    <div class="grid">
+      <div class="card"><h3>Dify 官方插件市场（已合入）</h3><p>在 Dify 插件市场搜索安装 <code>athrunchen/ainestra</code>（<a href="https://github.com/langgenius/dify-plugins/pull/4512">PR #4512 已合入</a>），原生支持多分组 <code>route_slug/model</code>、限流重试与模型容灾切换。</p></div>
+      <div class="card"><h3>DeepChat 桌面客户端（原生内置）</h3><p>已正式合入 DeepChat 主干（<a href="https://github.com/ThinkInAIXYZ/deepchat/pull/2793">PR #2793 已合入</a>），在内置供应商中直接选择 <strong>Ainestra Cloud</strong> 即可对话。</p></div>
+      <div class="card"><h3>Glama &amp; TensorBlock MCP 收录</h3><p>运行 <code>npx -y github:AthrunChen/ainestra-multimodal-mcp</code>（<code>v1.2.0</code>，10 个 MCP <code>2025-03-26</code> 注解工具，<a href="https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp">Glama 已收录</a>）。</p></div>
+    </div>
 
     <h2>四大核心省钱策略</h2>
     <div class="grid">

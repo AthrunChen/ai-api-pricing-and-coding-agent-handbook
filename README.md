@@ -49,6 +49,18 @@ A daily-refreshed, open-source developer field guide combining:
 
 ---
 
+## Verified Official Ecosystem Integrations (Zero-Config Ready)
+
+Skip manual JSON editing when using supported desktop clients, workflow platforms, or MCP directories:
+
+| Platform | Status | How to Use |
+| --- | :---: | --- |
+| **[Official Dify Plugin Marketplace](https://github.com/langgenius/dify-plugins/pull/4512)** | **Merged & Live** | Install `athrunchen/ainestra` (`v1.1.0`, Apache-2.0) directly inside Dify Plugin Marketplace for multi-group `route_slug/model` routing, `Retry-After` retries & `fallback_model` failover |
+| **[DeepChat Desktop Client](https://github.com/ThinkInAIXYZ/deepchat/pull/2793)** | **Merged (Native)** | Select **Ainestra Cloud** directly from DeepChat's built-in provider list and paste your API key |
+| **[Glama & TensorBlock MCP Directories](https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp)** | **Listed (`v1.2.0`)** | Run `npx -y github:AthrunChen/ainestra-multimodal-mcp` (10 MCP `2025-03-26` annotated tools for Video, Image, Music, 3D & zero-key pricing) |
+
+---
+
 ## Copy-Ready Environment Snippets
 
 ```bash
