@@ -7,9 +7,22 @@
 > **中文完整版攻略**：[docs/zh-handbook.md](./docs/zh-handbook.md) · [中文在线镜像页](https://athrunchen.github.io/ai-api-pricing-and-coding-agent-handbook/zh/)
 
 A daily-refreshed, open-source developer field guide combining:
-1. **Live Public AI API Pricing Matrix** — auto-synced from the unauthenticated public catalog (`https://api.ainestracloud.com/api/v1/pricing/public`) comparing **Claude, GPT, DeepSeek, GLM, and Kimi** token & prompt-cache rates.
+1. **2026-12 Frontier Model Lineup & Live Public Pricing Matrix** — covering **Claude 5.6, GPT-6.3/6.2, Gemini 4/3.8, DeepSeek V4.1, GLM 5.3, Kimi K3/K2.7-Code, Qwen 3.8 Max, and MiniMax M3** alongside auto-synced token & prompt-cache rates from `https://api.ainestracloud.com/api/v1/pricing/public`.
 2. **Coding Agent Troubleshooting Playbook** — verified fixes for `401`, `404` double-`/v1`, prompt-cache misses, MCP tool-schema token bloat, and async multimodal timeouts across **Claude Code, Codex CLI, Cline, OpenCode, DeepChat, and Gemini CLI**.
 3. **60%–85% Coding Cost-Reduction Recipes** — concrete two-tier model routing & prompt-caching setups using a single unified API key via [Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook).
+
+---
+
+## 2026-12 Frontier Model Lineup (8 Families, One Unified Key)
+
+| Family | Flagship Reasoning & Architecture | High-Throughput / Coding & Budget Tier | Wire Protocol |
+| --- | --- | --- | --- |
+| **Anthropic Claude** | `claude-opus-5-6` · `claude-sonnet-5-6` | `claude-fable-5` · `claude-opus-4-8` | Anthropic `/v1/messages` & OpenAI |
+| **OpenAI GPT** | `gpt-6.3-astra` · `gpt-6.2-sol` | `gpt-6.2-astra` · `gpt-5.6-terra` | OpenAI Chat & Responses (`/v1/responses`) |
+| **Google Gemini** | `gemini-4-carbon` · `gemini-4-argon` | `gemini-3.8-flash` · `gemini-3.1-pro` | Gemini `/v1beta` & OpenAI |
+| **DeepSeek / GLM / Kimi / Qwen / MiniMax** | `deepseek-v4-pro` · `kimi-k3` · `qwen-3.8-max` | `deepseek-v4.1-flash` · `glm-5.3-flash` · `kimi-k2.7-code` · `minimax-m3` | OpenAI Chat & Responses |
+
+> Full live catalog discovery: `GET https://api.ainestracloud.com/v1/models` with your key, or see [Ainestra Cloud Docs](https://docs.ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook).
 
 ---
 
@@ -43,7 +56,7 @@ A daily-refreshed, open-source developer field guide combining:
 | **Claude Code** | `401 Invalid API Key` or browser OAuth loop | `ANTHROPIC_AUTH_TOKEN` missing or stale `ANTHROPIC_API_KEY` conflict | Unset stale keys; set `ANTHROPIC_BASE_URL=https://api.ainestracloud.com` (no `/v1`) and `ANTHROPIC_AUTH_TOKEN=sk-...` |
 | **Claude Code** | Prompt cache hit rate near `0%` | Dynamic timestamps or changing git status injected above static system prompt | Keep `CLAUDE.md` and tool schemas immutable at prefix top; inspect live cache ratios with [prompt-cache-radar](https://github.com/AthrunChen/prompt-cache-radar) |
 | **Codex CLI / OpenAI SDK** | `404 Not Found` on `/v1/v1/...` | Client appends `/v1` onto a base URL that already ends with `/v1` (or vice versa) | Use `https://api.ainestracloud.com/v1` for OpenAI-compatible SDKs and `https://api.ainestracloud.com` for native Anthropic SDKs |
-| **Cline / Cursor / DeepChat** | High daily token spend on routine edits | Routing linting, boilerplate, and test tweaks to flagship reasoning models | Pair `claude-fable-5` / `claude-opus-4-8` for architecture with `deepseek-v4-pro` / `glm-5.2` / `kimi-k3` for iterative edits |
+| **Cline / Cursor / DeepChat** | High daily token spend on routine edits | Routing linting, boilerplate, and test tweaks to flagship reasoning models | Pair `claude-opus-5-6` / `claude-sonnet-5-6` / `gpt-6.3-astra` for architecture with `deepseek-v4.1-flash` / `gemini-3.8-flash` / `glm-5.3-flash` / `kimi-k2.7-code` for iterative edits |
 | **MCP Servers** | Context fills before real work starts | 20–50 active MCP tools inject 15k–40k schema tokens on every turn | Run `npx -y github:AthrunChen/mcp-tool-token-budget` and keep only task-relevant MCP servers enabled |
 | **Video / Multimodal APIs** | HTTP timeout on video generation | Video generation runs asynchronously (30s–180s) | Estimate first via `POST /v1/videos/estimate`, submit `POST /v1/videos`, and poll `GET /v1/videos/{id}` with exponential backoff |
 
@@ -55,9 +68,9 @@ Skip manual JSON editing when using supported desktop clients, workflow platform
 
 | Platform | Status | How to Use |
 | --- | :---: | --- |
-| **[Official Dify Plugin Marketplace](https://github.com/langgenius/dify-plugins/pull/4512)** | **Merged & Live** | Install `athrunchen/ainestra` (`v1.1.0`, Apache-2.0) directly inside Dify Plugin Marketplace for multi-group `route_slug/model` routing, `Retry-After` retries & `fallback_model` failover |
+| **[Official Dify Plugin Marketplace](https://marketplace.dify.ai/plugins/athrunchen/ainestra)** | **Merged & Live** | Install `athrunchen/ainestra` directly inside Dify ([PR #4512 merged](https://github.com/langgenius/dify-plugins/pull/4512); `v1.2.0` 20-frontier-model upgrade [PR #4521](https://github.com/langgenius/dify-plugins/pull/4521) + Multimodal Tool plugin [PR #4518](https://github.com/langgenius/dify-plugins/pull/4518)) |
 | **[DeepChat Desktop Client](https://github.com/ThinkInAIXYZ/deepchat/pull/2793)** | **Merged (Native)** | Select **Ainestra Cloud** directly from DeepChat's built-in provider list and paste your API key |
-| **[Glama & TensorBlock MCP Directories](https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp)** | **Listed (`v1.2.0`)** | Run `npx -y github:AthrunChen/ainestra-multimodal-mcp` (10 MCP `2025-03-26` annotated tools for Video, Image, Music, 3D & zero-key pricing) |
+| **[Glama Rated-A & TensorBlock MCP](https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp)** | **Rated A (`v1.2.0`)** | Run `npx -y github:AthrunChen/ainestra-multimodal-mcp` (10 MCP `2025-03-26` annotated tools for Video, Image, Music, 3D & zero-key pricing) |
 
 ---
 

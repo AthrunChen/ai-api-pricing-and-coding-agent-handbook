@@ -381,7 +381,7 @@ const TROUBLESHOOTING_ITEMS = [
     tool: "Cline / Cursor / DeepChat",
     symptom: "Model ID rejected or unexpected billing tier on large refactors",
     cause: "Hardcoded legacy model ID or routing routine lint/test fixes to a flagship reasoning model.",
-    fix: "Use tiered routing: claude-fable-5 or claude-opus-4-8 for architecture planning, deepseek-v4-pro / glm-5.2 / kimi-k3 for iterative edits.",
+    fix: "Use tiered routing: claude-opus-5-6 / claude-sonnet-5-6 / gpt-6.3-astra for architecture planning, deepseek-v4.1-flash / gemini-3.8-flash / glm-5.3-flash / kimi-k2.7-code for iterative edits.",
   },
   {
     tool: "MCP Tool Servers",
@@ -428,7 +428,7 @@ export function renderSite(sanitized, outDir) {
   const enBody = `
     <section class="hero">
       <h1>AI API Pricing Benchmarks &amp; Coding Agent Troubleshooting Handbook</h1>
-      <p>Daily-refreshed, open-source developer field guide comparing live public LLM API token pricing across Claude, GPT, DeepSeek, GLM, and Kimi—paired with battle-tested Claude Code, Codex CLI, Cline, OpenCode, and DeepChat cost-saving &amp; troubleshooting recipes.</p>
+      <p>Daily-refreshed, open-source developer field guide comparing live public LLM API token pricing and the full 2026-12 frontier lineup across Claude 5.6, GPT-6.3/6.2, Gemini 4/3.8, DeepSeek V4.1, GLM 5.3, Kimi K3/K2.7-Code, Qwen 3.8 Max, and MiniMax M3—paired with battle-tested Claude Code, Codex CLI, Cline, OpenCode, and DeepChat cost-saving &amp; troubleshooting recipes.</p>
       <div class="cta-row">
         <a class="btn primary" href="${AINESTRA_HOME}">Get Unified API Key</a>
         <a class="btn" href="./pricing/">Full Pricing Matrix</a>
@@ -437,7 +437,18 @@ export function renderSite(sanitized, outDir) {
       </div>
     </section>
 
-    <h2>Live Public Model Pricing (${sanitized.model_count} Flagship Models)</h2>
+    <h2>2026-12 Frontier Model Lineup (8 Families, One Unified Key)</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Family</th><th>Flagship Reasoning &amp; Coding</th><th>High-Throughput / Budget Tier</th><th>Native Wire Protocol</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Anthropic Claude</strong></td><td><code>claude-opus-5-6</code> · <code>claude-sonnet-5-6</code></td><td><code>claude-fable-5</code> · <code>claude-opus-4-8</code></td><td>Anthropic <code>/v1/messages</code> &amp; OpenAI</td></tr>
+        <tr><td><strong>OpenAI GPT</strong></td><td><code>gpt-6.3-astra</code> · <code>gpt-6.2-sol</code></td><td><code>gpt-6.2-astra</code> · <code>gpt-5.6-terra</code></td><td>OpenAI Chat &amp; Responses (<code>/v1/responses</code>)</td></tr>
+        <tr><td><strong>Google Gemini</strong></td><td><code>gemini-4-carbon</code> · <code>gemini-4-argon</code></td><td><code>gemini-3.8-flash</code> · <code>gemini-3.1-pro</code></td><td>Gemini <code>/v1beta</code> &amp; OpenAI</td></tr>
+        <tr><td><strong>DeepSeek / GLM / Kimi / Qwen / MiniMax</strong></td><td><code>deepseek-v4-pro</code> · <code>kimi-k3</code> · <code>qwen-3.8-max</code></td><td><code>deepseek-v4.1-flash</code> · <code>glm-5.3-flash</code> · <code>kimi-k2.7-code</code> · <code>minimax-m3</code></td><td>OpenAI Chat &amp; Responses</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Live Public Model Pricing (${sanitized.model_count} Public Benchmark Models)</h2>
     <p style="color:var(--muted)">Catalog updated: <code>${escapeHtml(sanitized.catalog_updated_at)}</code> · Public unauthenticated feed: <code>https://api.ainestracloud.com/api/v1/pricing/public</code></p>
     ${renderHtmlPricingTable(sanitized, false)}
     ${renderCalculatorHtml(sanitized, false)}
@@ -454,14 +465,14 @@ npx -y github:AthrunChen/mcp-tool-token-budget</code></pre>
 
     <h2>Verified Official Ecosystem Integrations (Live &amp; Merged)</h2>
     <div class="grid">
-      <div class="card"><h3>Official Dify Marketplace</h3><p>Install <code>athrunchen/ainestra</code> directly inside Dify (<a href="https://github.com/langgenius/dify-plugins/pull/4512">PR #4512 merged</a>) with multi-group <code>route_slug/model</code> routing, <code>Retry-After</code> retries, and <code>fallback_model</code> failover.</p></div>
+      <div class="card"><h3>Official Dify Marketplace</h3><p>Install <a href="https://marketplace.dify.ai/plugins/athrunchen/ainestra"><code>athrunchen/ainestra</code></a> directly inside Dify (<a href="https://github.com/langgenius/dify-plugins/pull/4512">PR #4512 merged</a>; <code>v1.2.0</code> 20-frontier-model update <a href="https://github.com/langgenius/dify-plugins/pull/4521">#4521</a> + Multimodal Tool plugin <a href="https://github.com/langgenius/dify-plugins/pull/4518">#4518</a>).</p></div>
       <div class="card"><h3>DeepChat Native Provider</h3><p>Built straight into DeepChat (<a href="https://github.com/ThinkInAIXYZ/deepchat/pull/2793">PR #2793 merged</a>) — pick <strong>Ainestra Cloud</strong> from the provider list and paste your API key.</p></div>
-      <div class="card"><h3>Glama &amp; TensorBlock MCP</h3><p>Run <code>npx -y github:AthrunChen/ainestra-multimodal-mcp</code> (<code>v1.2.0</code>, 10 MCP <code>2025-03-26</code> annotated tools; <a href="https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp">Glama listed</a>).</p></div>
+      <div class="card"><h3>Glama Rated-A &amp; TensorBlock MCP</h3><p>Run <code>npx -y github:AthrunChen/ainestra-multimodal-mcp</code> (<code>v1.2.0</code>, 10 MCP <code>2025-03-26</code> annotated tools; <a href="https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp">Glama Rated A</a>).</p></div>
     </div>
 
     <h2>Core Cost-Saving Playbook</h2>
     <div class="grid">
-      <div class="card"><h3>1. Two-Tier Model Routing</h3><p>Use <code>claude-fable-5</code> or <code>claude-opus-4-8</code> strictly for specs and hard debugging; route mechanical refactors, unit tests, and docs to <code>deepseek-v4-pro</code>, <code>glm-5.2</code>, or <code>kimi-k3</code>.</p></div>
+      <div class="card"><h3>1. Two-Tier Model Routing</h3><p>Use <code>claude-opus-5-6</code>, <code>claude-sonnet-5-6</code>, or <code>gpt-6.3-astra</code> strictly for specs and hard debugging; route mechanical refactors, unit tests, and docs to <code>deepseek-v4.1-flash</code>, <code>gemini-3.8-flash</code>, <code>glm-5.3-flash</code>, or <code>kimi-k2.7-code</code>.</p></div>
       <div class="card"><h3>2. Protect Prompt Cache Prefixes</h3><p>Keep system prompts, rules, and MCP schemas immutable across turns so 70–90% of input tokens hit cache read rates (up to 90% cheaper than uncached input).</p></div>
       <div class="card"><h3>3. One Key Across 3 Protocols</h3><p>Route OpenAI Chat/Responses (<code>/v1</code>), Anthropic Messages (<code>/v1/messages</code>), and Gemini endpoints plus Image/Video/Music/3D APIs under a single API key.</p></div>
     </div>
@@ -470,7 +481,7 @@ npx -y github:AthrunChen/mcp-tool-token-budget</code></pre>
   const zhBody = `
     <section class="hero">
       <h1>AI API 公开价格对比与 Coding Agent 省钱排障手册</h1>
-      <p>每日自动同步公开定价接口的开源活文档：覆盖 Claude、GPT、DeepSeek、GLM、Kimi 实时 Token 与缓存价格对比，以及 Claude Code、Codex CLI、Cline、OpenCode、DeepChat 高频报错排障与降本实战方案。</p>
+      <p>每日自动同步公开定价接口的开源活文档：覆盖 Claude 5.6、GPT-6.3/6.2、Gemini 4/3.8、DeepSeek V4.1、GLM 5.3、Kimi K3/K2.7-Code、Qwen 3.8 Max 与 MiniMax M3 最新前沿阵容及实时缓存价格，以及 Claude Code、Codex CLI、Cline、OpenCode、DeepChat 高频报错排障与降本实战方案。</p>
       <div class="cta-row">
         <a class="btn primary" href="${AINESTRA_HOME}">前往 Ainestra Cloud 获取统一 Key</a>
         <a class="btn" href="${AINESTRA_DOCS}">阅读中文接入文档</a>
@@ -479,7 +490,18 @@ npx -y github:AthrunChen/mcp-tool-token-budget</code></pre>
       </div>
     </section>
 
-    <h2>公开模型实时价格对比（共 ${sanitized.model_count} 款核心模型）</h2>
+    <h2>2026-12 前沿模型推荐矩阵（8 大厂商，单 Key 通用）</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>模型家族</th><th>旗舰推理 / 架构设计</th><th>高性价比高频编码 / 并发</th><th>支持协议</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Anthropic Claude</strong></td><td><code>claude-opus-5-6</code> · <code>claude-sonnet-5-6</code></td><td><code>claude-fable-5</code> · <code>claude-opus-4-8</code></td><td>Anthropic <code>/v1/messages</code> &amp; OpenAI</td></tr>
+        <tr><td><strong>OpenAI GPT</strong></td><td><code>gpt-6.3-astra</code> · <code>gpt-6.2-sol</code></td><td><code>gpt-6.2-astra</code> · <code>gpt-5.6-terra</code></td><td>OpenAI Chat &amp; Responses</td></tr>
+        <tr><td><strong>Google Gemini</strong></td><td><code>gemini-4-carbon</code> · <code>gemini-4-argon</code></td><td><code>gemini-3.8-flash</code> · <code>gemini-3.1-pro</code></td><td>Gemini <code>/v1beta</code> &amp; OpenAI</td></tr>
+        <tr><td><strong>DeepSeek / GLM / Kimi / Qwen / MiniMax</strong></td><td><code>deepseek-v4-pro</code> · <code>kimi-k3</code> · <code>qwen-3.8-max</code></td><td><code>deepseek-v4.1-flash</code> · <code>glm-5.3-flash</code> · <code>kimi-k2.7-code</code> · <code>minimax-m3</code></td><td>OpenAI Chat &amp; Responses</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>公开模型实时价格对比（共 ${sanitized.model_count} 款基准模型）</h2>
     <p style="color:var(--muted)">公开目录更新时间：<code>${escapeHtml(sanitized.catalog_updated_at)}</code> · 零登录公开接口：<code>https://api.ainestracloud.com/api/v1/pricing/public</code></p>
     ${renderHtmlPricingTable(sanitized, true)}
     ${renderCalculatorHtml(sanitized, true)}
@@ -495,14 +517,14 @@ export OPENAI_API_KEY="你的_API_KEY"</code></pre>
 
     <h2>已合入官方生态直连入口（免手写配置）</h2>
     <div class="grid">
-      <div class="card"><h3>Dify 官方插件市场（已合入）</h3><p>在 Dify 插件市场搜索安装 <code>athrunchen/ainestra</code>（<a href="https://github.com/langgenius/dify-plugins/pull/4512">PR #4512 已合入</a>），原生支持多分组 <code>route_slug/model</code>、限流重试与模型容灾切换。</p></div>
+      <div class="card"><h3>Dify 官方插件市场（已上架）</h3><p>在 Dify 插件市场安装 <a href="https://marketplace.dify.ai/plugins/athrunchen/ainestra"><code>athrunchen/ainestra</code></a>（<a href="https://github.com/langgenius/dify-plugins/pull/4512">PR #4512 已合入</a>；20 款前沿模型 <code>v1.2.0</code> 更新 <a href="https://github.com/langgenius/dify-plugins/pull/4521">#4521</a> + 多模态工作流插件 <a href="https://github.com/langgenius/dify-plugins/pull/4518">#4518</a>）。</p></div>
       <div class="card"><h3>DeepChat 桌面客户端（原生内置）</h3><p>已正式合入 DeepChat 主干（<a href="https://github.com/ThinkInAIXYZ/deepchat/pull/2793">PR #2793 已合入</a>），在内置供应商中直接选择 <strong>Ainestra Cloud</strong> 即可对话。</p></div>
-      <div class="card"><h3>Glama &amp; TensorBlock MCP 收录</h3><p>运行 <code>npx -y github:AthrunChen/ainestra-multimodal-mcp</code>（<code>v1.2.0</code>，10 个 MCP <code>2025-03-26</code> 注解工具，<a href="https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp">Glama 已收录</a>）。</p></div>
+      <div class="card"><h3>Glama A 级 &amp; TensorBlock MCP</h3><p>运行 <code>npx -y github:AthrunChen/ainestra-multimodal-mcp</code>（<code>v1.2.0</code>，10 个 MCP <code>2025-03-26</code> 注解工具，<a href="https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp">Glama 评定 A 级</a>）。</p></div>
     </div>
 
     <h2>四大核心省钱策略</h2>
     <div class="grid">
-      <div class="card"><h3>1. 分层路由架构</h3><p>架构设计与疑难排障用 <code>claude-fable-5</code> / <code>claude-opus-4-8</code>；日常改代码、补单测、写文档切换 <code>deepseek-v4-pro</code> / <code>glm-5.2</code> / <code>kimi-k3</code>，整体月账单立省 60%–85%。</p></div>
+      <div class="card"><h3>1. 分层路由架构</h3><p>架构设计与疑难排障用 <code>claude-opus-5-6</code> / <code>claude-sonnet-5-6</code> / <code>gpt-6.3-astra</code>；日常改代码、补单测、写文档切换 <code>deepseek-v4.1-flash</code> / <code>gemini-3.8-flash</code> / <code>glm-5.3-flash</code> / <code>kimi-k2.7-code</code>，整体月账单立省 60%–85%。</p></div>
       <div class="card"><h3>2. 稳住 Prompt Cache 前缀</h3><p>避免在 System Prompt 顶部注入动态时间戳或每次变化的摘要；配合 <code>prompt-cache-radar</code> 实时观测缓存命中率。</p></div>
       <div class="card"><h3>3. 清理冗余 MCP 工具定义</h3><p>开启过多 MCP Server 会导致每轮对话白烧 2–4 万 Token；用 <code>mcp-tool-token-budget</code> 审计并按需开启。</p></div>
       <div class="card"><h3>4. 多模态异步任务先估价再提交</h3><p>视频生成先调 <code>POST /v1/videos/estimate</code> 确认预估费用，再异步提交轮询，避免超时重试造成重复计费。</p></div>

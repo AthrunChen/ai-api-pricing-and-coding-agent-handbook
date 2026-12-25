@@ -36,17 +36,17 @@
 
 ---
 
-## 三、分层路由降本实战（省 60%–85%）
+## 三、2026-12 前沿模型分层路由降本实战（省 60%–85%）
 
-- **架构设计与疑难排障**：`claude-fable-5` / `claude-opus-4-8`（强推理 + 稳定缓存命中）。
-- **高频改代码、补单测、文档生成**：`deepseek-v4-pro` / `glm-5.2` / `kimi-k3`（低单价高吞吐）。
-- **OpenAI 生态与结构化输出**：`gpt-5.6-luna` / `gpt-5.6-sol` / `gpt-5.6-terra`。
+- **架构设计与疑难排障（旗舰推理层）**：`claude-opus-5-6` / `claude-sonnet-5-6` / `gpt-6.3-astra` / `gemini-4-carbon`（强推理 + 稳定缓存命中）。
+- **高频改代码、补单测、文档生成（高性价比层）**：`deepseek-v4.1-flash` / `deepseek-v4-pro` / `gemini-3.8-flash` / `glm-5.3-flash` / `kimi-k2.7-code` / `qwen-3.8-max` / `minimax-m3`。
+- **OpenAI Chat / Responses 与结构化输出**：`gpt-6.3-astra` / `gpt-6.2-sol` / `gpt-6.2-astra`。
 - **一键获取多协议统一 Key**：[前往 Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook)。
 
 ---
 
 ## 四、已合入官方生态直连入口（免手写配置）
 
-- **Dify 官方插件市场（已合入）**：在 Dify 插件市场搜索安装 `athrunchen/ainestra`（[`langgenius/dify-plugins#4512`](https://github.com/langgenius/dify-plugins/pull/4512)，支持多分组 `route_slug/model`、`Retry-After` 重试与主备容灾切换）。
+- **Dify 官方插件市场（已上架）**：在 Dify 插件市场安装 [`athrunchen/ainestra`](https://marketplace.dify.ai/plugins/athrunchen/ainestra)（[`langgenius/dify-plugins#4512`](https://github.com/langgenius/dify-plugins/pull/4512) 已合入；20 款前沿模型 `v1.2.0` 升级 [`#4521`](https://github.com/langgenius/dify-plugins/pull/4521) + 多模态 6 工具插件 [`#4518`](https://github.com/langgenius/dify-plugins/pull/4518)）。
 - **DeepChat 桌面客户端（已合入原生内置）**：在 DeepChat 内置供应商列表中直接选择 **Ainestra Cloud** 填入 API Key 即可使用（[`ThinkInAIXYZ/deepchat#2793`](https://github.com/ThinkInAIXYZ/deepchat/pull/2793)）。
-- **MCP 多模态服务器（`v1.2.0` 已收录 Glama & TensorBlock）**：直接运行 `npx -y github:AthrunChen/ainestra-multimodal-mcp`，解锁 10 个带 MCP `2025-03-26` 注解的视频/生图/音乐/3D/免 Key 比价工具。
+- **MCP 多模态服务器（`v1.2.0` Glama 评定 A 级 & TensorBlock 已收录）**：直接运行 `npx -y github:AthrunChen/ainestra-multimodal-mcp`，解锁 10 个带 MCP `2025-03-26` 注解的视频/生图/音乐/3D/免 Key 比价工具。
