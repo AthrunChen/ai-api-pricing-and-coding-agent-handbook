@@ -467,7 +467,7 @@ npx -y github:AthrunChen/mcp-tool-token-budget</code></pre>
     <div class="grid">
       <div class="card"><h3>Official Dify Marketplace</h3><p>Install <a href="https://marketplace.dify.ai/plugins/athrunchen/ainestra"><code>athrunchen/ainestra</code></a> directly inside Dify (<a href="https://github.com/langgenius/dify-plugins/pull/4512">PR #4512 merged</a>; <code>v1.2.0</code> 20-frontier-model update <a href="https://github.com/langgenius/dify-plugins/pull/4521">#4521</a> + Multimodal Tool plugin <a href="https://github.com/langgenius/dify-plugins/pull/4518">#4518</a>).</p></div>
       <div class="card"><h3>DeepChat Native Provider</h3><p>Built straight into DeepChat (<a href="https://github.com/ThinkInAIXYZ/deepchat/pull/2793">PR #2793 merged</a>) — pick <strong>Ainestra Cloud</strong> from the provider list and paste your API key.</p></div>
-      <div class="card"><h3>Glama Rated-A &amp; TensorBlock MCP</h3><p>Run <code>npx -y github:AthrunChen/ainestra-multimodal-mcp</code> (<code>v1.2.0</code>, 10 MCP <code>2025-03-26</code> annotated tools; <a href="https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp">Glama Rated A</a>).</p></div>
+      <div class="card"><h3>Official MCP Registry (5 Live) &amp; Glama A</h3><p>5 active servers on <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=AthrunChen"><code>registry.modelcontextprotocol.io</code></a> + Glama (<a href="https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp"><code>ainestra-multimodal-mcp v1.3.0</code> Rated A</a>, <code>prompt-cache-radar</code>, <code>mcp-tool-token-budget</code>, <code>hyperframes-ai-assets</code> &amp; <code>toonflow-media-bridge</code>).</p></div>
     </div>
 
     <h2>Core Cost-Saving Playbook</h2>
@@ -519,7 +519,7 @@ export OPENAI_API_KEY="你的_API_KEY"</code></pre>
     <div class="grid">
       <div class="card"><h3>Dify 官方插件市场（已上架）</h3><p>在 Dify 插件市场安装 <a href="https://marketplace.dify.ai/plugins/athrunchen/ainestra"><code>athrunchen/ainestra</code></a>（<a href="https://github.com/langgenius/dify-plugins/pull/4512">PR #4512 已合入</a>；20 款前沿模型 <code>v1.2.0</code> 更新 <a href="https://github.com/langgenius/dify-plugins/pull/4521">#4521</a> + 多模态工作流插件 <a href="https://github.com/langgenius/dify-plugins/pull/4518">#4518</a>）。</p></div>
       <div class="card"><h3>DeepChat 桌面客户端（原生内置）</h3><p>已正式合入 DeepChat 主干（<a href="https://github.com/ThinkInAIXYZ/deepchat/pull/2793">PR #2793 已合入</a>），在内置供应商中直接选择 <strong>Ainestra Cloud</strong> 即可对话。</p></div>
-      <div class="card"><h3>Glama A 级 &amp; TensorBlock MCP</h3><p>运行 <code>npx -y github:AthrunChen/ainestra-multimodal-mcp</code>（<code>v1.2.0</code>，10 个 MCP <code>2025-03-26</code> 注解工具，<a href="https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp">Glama 评定 A 级</a>）。</p></div>
+      <div class="card"><h3>全球官方 MCP 注册表（5 项在架）&amp; Glama A</h3><p>全部 5 个工具已上架 <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=AthrunChen">全球官方 MCP Registry</a> 与 Glama 目录（含 <a href="https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp">Glama A 级 <code>ainestra-multimodal-mcp v1.3.0</code></a>、<code>prompt-cache-radar</code> 与 <code>mcp-tool-token-budget</code>）。</p></div>
     </div>
 
     <h2>四大核心省钱策略</h2>

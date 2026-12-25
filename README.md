@@ -70,7 +70,7 @@ Skip manual JSON editing when using supported desktop clients, workflow platform
 | --- | :---: | --- |
 | **[Official Dify Plugin Marketplace](https://marketplace.dify.ai/plugins/athrunchen/ainestra)** | **Merged & Live** | Install `athrunchen/ainestra` directly inside Dify ([PR #4512 merged](https://github.com/langgenius/dify-plugins/pull/4512); `v1.2.0` 20-frontier-model upgrade [PR #4521](https://github.com/langgenius/dify-plugins/pull/4521) + Multimodal Tool plugin [PR #4518](https://github.com/langgenius/dify-plugins/pull/4518)) |
 | **[DeepChat Desktop Client](https://github.com/ThinkInAIXYZ/deepchat/pull/2793)** | **Merged (Native)** | Select **Ainestra Cloud** directly from DeepChat's built-in provider list and paste your API key |
-| **[Glama Rated-A & TensorBlock MCP](https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp)** | **Rated A (`v1.2.0`)** | Run `npx -y github:AthrunChen/ainestra-multimodal-mcp` (10 MCP `2025-03-26` annotated tools for Video, Image, Music, 3D & zero-key pricing) |
+| **[Official Global MCP Registry (5 Live) & Glama A](https://registry.modelcontextprotocol.io/v0.1/servers?search=AthrunChen)** | **5 Live Active** | Published with SHA-256 `.mcpb` bundles: `ainestra-multimodal-mcp v1.3.0` ([Glama Rated A](https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp)), `prompt-cache-radar`, `mcp-tool-token-budget`, `hyperframes-ai-assets` & `toonflow-media-bridge` |
 
 ---
 

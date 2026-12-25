@@ -49,4 +49,4 @@
 
 - **Dify 官方插件市场（已上架）**：在 Dify 插件市场安装 [`athrunchen/ainestra`](https://marketplace.dify.ai/plugins/athrunchen/ainestra)（[`langgenius/dify-plugins#4512`](https://github.com/langgenius/dify-plugins/pull/4512) 已合入；20 款前沿模型 `v1.2.0` 升级 [`#4521`](https://github.com/langgenius/dify-plugins/pull/4521) + 多模态 6 工具插件 [`#4518`](https://github.com/langgenius/dify-plugins/pull/4518)）。
 - **DeepChat 桌面客户端（已合入原生内置）**：在 DeepChat 内置供应商列表中直接选择 **Ainestra Cloud** 填入 API Key 即可使用（[`ThinkInAIXYZ/deepchat#2793`](https://github.com/ThinkInAIXYZ/deepchat/pull/2793)）。
-- **MCP 多模态服务器（`v1.2.0` Glama 评定 A 级 & TensorBlock 已收录）**：直接运行 `npx -y github:AthrunChen/ainestra-multimodal-mcp`，解锁 10 个带 MCP `2025-03-26` 注解的视频/生图/音乐/3D/免 Key 比价工具。
+- **全球官方 MCP Registry（5 项在架 `active` 服务）& Glama A 级**：[`ainestra-multimodal-mcp v1.3.0`](https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp)、`prompt-cache-radar`、`mcp-tool-token-budget`、`hyperframes-ai-assets`、`toonflow-media-bridge` 已全部上架 [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/v0.1/servers?search=AthrunChen) 与 Glama 目录，附 SHA-256 `.mcpb` 扩展包。
