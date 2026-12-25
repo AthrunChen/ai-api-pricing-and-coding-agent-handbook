@@ -256,6 +256,7 @@ function layoutHtml({ title, description, canonical, lang = "en", jsonLd, bodyHt
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}">
   <link rel="canonical" href="${escapeHtml(canonical)}">
+  <link rel="alternate" type="text/markdown" title="LLMs.txt" href="${basePrefix}/llms.txt">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escapeHtml(title)}">
   <meta property="og:description" content="${escapeHtml(description)}">
@@ -610,7 +611,32 @@ ${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${todayDate}</lastmod></url>`)
   );
   fs.writeFileSync(
     path.join(outDir, "llms.txt"),
-    `# AI API Pricing & Coding Agent Handbook\n\n> Open-source bilingual handbook tracking live public LLM API token pricing, prompt-cache cost recipes, and Coding Agent troubleshooting.\n\n## Pages\n- [English Handbook](${SITE_URL}/)\n- [Chinese Handbook](${SITE_URL}/zh/)\n- [Live Pricing Matrix](${SITE_URL}/pricing/)\n- [Troubleshooting Playbook](${SITE_URL}/troubleshooting/)\n- [GitHub Repository](${REPO_URL})\n- [Ainestra Cloud API Docs](${AINESTRA_DOCS})\n`
+    [
+      "# AI API Pricing & Coding Agent Handbook",
+      "",
+      "> Open-source bilingual handbook tracking live public LLM API token pricing, prompt-cache cost recipes, and Coding Agent troubleshooting for Claude Code, Codex CLI, Cursor, Cline, and Gemini CLI.",
+      "",
+      "## Handbook Pages",
+      `- [English Handbook](${SITE_URL}/)`,
+      `- [Chinese Handbook](${SITE_URL}/zh/)`,
+      `- [Live Pricing Matrix](${SITE_URL}/pricing/)`,
+      `- [Troubleshooting Playbook](${SITE_URL}/troubleshooting/)`,
+      `- [GitHub Repository](${REPO_URL})`,
+      "",
+      "## Canonical Ainestra Cloud Discovery Stack",
+      `- [Official LLMs.txt](https://ainestracloud.com/llms.txt)`,
+      `- [Full 31-Doc Knowledge Base (Single Markdown)](https://docs.ainestracloud.com/llms-full.txt)`,
+      `- [Autonomous Agent Setup Guide](https://ainestracloud.com/agents.md)`,
+      `- [MCP Server Discovery Manifest (JSON)](https://ainestracloud.com/.well-known/mcp.json) — \`npx -y github:AthrunChen/ainestra-multimodal-mcp\``,
+      `- [Agent Card (JSON)](https://ainestracloud.com/.well-known/agent-card.json)`,
+      `- [Ainestra Cloud API Docs](${AINESTRA_DOCS})`,
+      `- [Get API Key](https://api.ainestracloud.com/home?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-handbook-llms)`,
+      "",
+      "## Sibling Playbooks",
+      "- [Multimodal AI Workflow Playbook](https://athrunchen.github.io/multimodal-ai-workflow-playbook/)",
+      "- [MCP & Agent Gateway Field Guide](https://athrunchen.github.io/mcp-and-agent-gateway-field-guide/)",
+      "",
+    ].join("\n")
   );
   fs.writeFileSync(path.join(outDir, ".nojekyll"), "");
 }
