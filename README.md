@@ -17,7 +17,7 @@ A daily-refreshed, open-source developer field guide combining:
 
 | Family | Flagship Reasoning & Architecture | High-Throughput / Coding & Budget Tier | Wire Protocol |
 | --- | --- | --- | --- |
-| **Anthropic Claude** | `claude-opus-5-6` · `claude-sonnet-5-6` | `claude-fable-5` · `claude-opus-4-8` | Anthropic `/v1/messages` & OpenAI |
+| **Anthropic Claude** | `claude-opus-5-6` · `claude-sonnet-5-6` | `claude-fable-5` · `claude-opus-4-8` | Anthropic `/v1/messages` (native) |
 | **OpenAI GPT** | `gpt-6.3-astra` · `gpt-6.2-sol` | `gpt-6.2-astra` · `gpt-5.6-terra` | OpenAI Chat & Responses (`/v1/responses`) |
 | **Google Gemini** | `gemini-4-carbon` · `gemini-4-argon` | `gemini-3.8-flash` · `gemini-3.1-pro` | Gemini `/v1beta` & OpenAI |
 | **DeepSeek / GLM / Kimi / Qwen / MiniMax** | `deepseek-v4-pro` · `kimi-k3` · `qwen-3.8-max` | `deepseek-v4.1-flash` · `glm-5.3-flash` · `kimi-k2.7-code` · `minimax-m3` | OpenAI Chat & Responses |
@@ -30,12 +30,12 @@ A daily-refreshed, open-source developer field guide combining:
 
 <!-- LIVE_PRICING_START -->
 
-> Source: public unauthenticated pricing endpoint `https://api.ainestracloud.com/api/v1/pricing/public` (catalog updated `2026-12-26T07:46:46.902388287Z`, 8 flagship models).
+> Source: public unauthenticated pricing endpoint `https://api.ainestracloud.com/api/v1/pricing/public` (catalog updated `2026-12-26T07:56:05.931925447Z`, 8 flagship models).
 
 | Model ID | Vendor | Protocol | Official Ref (USD/1M In/Out) | Gateway Public (CNY/1M In/Out/Cache) | Savings vs Official | Typical Coding Month (10M in / 2M out / 40M cache) |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
-| `claude-fable-5` | Anthropic | Anthropic / OpenAI | $10 / $50 | ¥14 / ¥70 / ¥1.4 | **80.6%** | ¥336 (vs ¥1728) |
-| `claude-opus-4-8` | Anthropic | Anthropic / OpenAI | $5 / $25 | ¥2 / ¥10 / ¥0.2 | **94.4%** | ¥48 (vs ¥864) |
+| `claude-fable-5` | Anthropic | Anthropic /v1/messages | $10 / $50 | ¥14 / ¥70 / ¥1.4 | **80.6%** | ¥336 (vs ¥1728) |
+| `claude-opus-4-8` | Anthropic | Anthropic /v1/messages | $5 / $25 | ¥2 / ¥10 / ¥0.2 | **94.4%** | ¥48 (vs ¥864) |
 | `deepseek-v4-pro` | OpenAI | OpenAI Chat & Responses | $1.32 / $3.96 | ¥0.26 / ¥0.79 / ¥0.01 | **97.2%** | ¥4.58 (vs ¥164.82) |
 | `glm-5.2` | OpenAI | OpenAI Chat & Responses | $1.4 / $4.4 | ¥0.27 / ¥0.86 / ¥0.05 | **97.3%** | ¥6.42 (vs ¥238.96) |
 | `gpt-5.6-luna` | OpenAI | OpenAI Chat & Responses | $0.2 / $1.2 | ¥0.04 / ¥0.24 / ¥0 | **97.2%** | ¥0.88 (vs ¥37.28) |
@@ -53,22 +53,22 @@ A daily-refreshed, open-source developer field guide combining:
 
 <!-- LIVE_BENCHMARKS_START -->
 
-> Measured (UTC): `2026-12-26T08:41:22.657Z` · Live Protocol Probes: **10/10 PASS** · Cache Curve Workload: `50M total input + 2M output / month` (reproduce locally via `npm run benchmark`).
+> Measured (UTC): `2026-12-26T21:44:56.411Z` · Live Protocol Probes: **10/10 PASS** · Cache Curve Workload: `50M total input + 2M output / month` (reproduce locally via `npm run benchmark`).
 
 ### Live 4-Protocol & Multimodal Route Verification (Zero-Auth Reproducible)
 
 | Protocol / Surface | Method & Endpoint | Expected | Observed | Median RTT | Result |
 | --- | --- | :---: | :---: | :---: | :---: |
-| **Edge TLS Health** | `GET /health` | `200` | `200` | 943 ms | **PASS** |
-| **Public Pricing JSON** | `GET /api/v1/pricing/public` | `200` | `200` | 409 ms | **PASS** |
-| **OpenAI Chat Completions** | `GET /v1/models` | `401` | `401` | 381 ms | **PASS** |
-| **OpenAI Responses API** | `POST /v1/responses` | `401` | `401` | 337 ms | **PASS** |
-| **Anthropic Native Messages** | `POST /v1/messages` | `401` | `401` | 360 ms | **PASS** |
-| **Google Gemini v1beta** | `POST /v1beta/models/gemini-3.8-flash:generateContent` | `401` | `401` | 354 ms | **PASS** |
-| **Image Generation API** | `POST /v1/images/generations` | `401` | `401` | 352 ms | **PASS** |
-| **Async Video Estimate** | `POST /v1/videos/estimate` | `401` | `401` | 370 ms | **PASS** |
-| **Async Music API** | `POST /v1/music/generations` | `401` | `401` | 374 ms | **PASS** |
-| **Async 3D Mesh API** | `POST /v1/3d/generations` | `401` | `401` | 354 ms | **PASS** |
+| **Edge TLS Health** | `GET /health` | `200` | `200` | 614 ms | **PASS** |
+| **Public Pricing JSON** | `GET /api/v1/pricing/public` | `200` | `200` | 324 ms | **PASS** |
+| **OpenAI Chat Completions** | `GET /v1/models` | `401` | `401` | 292 ms | **PASS** |
+| **OpenAI Responses API** | `POST /v1/responses` | `401` | `401` | 289 ms | **PASS** |
+| **Anthropic Native Messages** | `POST /v1/messages` | `401` | `401` | 297 ms | **PASS** |
+| **Google Gemini v1beta** | `POST /v1beta/models/gemini-3.8-flash:generateContent` | `401` | `401` | 281 ms | **PASS** |
+| **Image Generation API** | `POST /v1/images/generations` | `401` | `401` | 297 ms | **PASS** |
+| **Async Video Estimate** | `POST /v1/videos/estimate` | `401` | `401` | 277 ms | **PASS** |
+| **Async Music API** | `POST /v1/music/generations` | `401` | `401` | 296 ms | **PASS** |
+| **Async 3D Mesh API** | `POST /v1/3d/generations` | `401` | `401` | 277 ms | **PASS** |
 
 ### Prompt-Cache Hit Ratio Cost Curve (0% → 50% → 80% → 90%, 50M Input + 2M Output/mo)
 
@@ -97,21 +97,23 @@ A daily-refreshed, open-source developer field guide combining:
 | **Claude Code** | Prompt cache hit rate near `0%` | Dynamic timestamps or changing git status injected above static system prompt | Keep `CLAUDE.md` and tool schemas immutable at prefix top; inspect live cache ratios with [prompt-cache-radar](https://github.com/AthrunChen/prompt-cache-radar) |
 | **Codex CLI / OpenAI SDK** | `404 Not Found` on `/v1/v1/...` | Client appends `/v1` onto a base URL that already ends with `/v1` (or vice versa) | Use `https://api.ainestracloud.com/v1` for OpenAI-compatible SDKs and `https://api.ainestracloud.com` for native Anthropic SDKs |
 | **Cline / Cursor / DeepChat** | High daily token spend on routine edits | Routing linting, boilerplate, and test tweaks to flagship reasoning models | Pair `claude-opus-5-6` / `claude-sonnet-5-6` / `gpt-6.3-astra` for architecture with `deepseek-v4.1-flash` / `gemini-3.8-flash` / `glm-5.3-flash` / `kimi-k2.7-code` for iterative edits |
+| **Protocol-to-Group Mismatch** | `400/404` when sending `claude-fable-5` / `claude-opus-4-8` to `/v1/chat/completions` | Models marked `platform=anthropic` in `/api/v1/pricing/public` serve native `/v1/messages`, whereas `platform=openai` models serve `/v1/chat/completions` & `/v1/responses` | Route Claude models via `ANTHROPIC_BASE_URL=https://api.ainestracloud.com` (`/v1/messages`) and use `deepseek-v4-pro`, `gpt-5.6-sol`, `gpt-5.6-terra`, `glm-5.2`, or `kimi-k3` in pure `/v1/chat/completions` clients |
 | **MCP Servers** | Context fills before real work starts | 20–50 active MCP tools inject 15k–40k schema tokens on every turn | Run `npx -y github:AthrunChen/mcp-tool-token-budget` and keep only task-relevant MCP servers enabled |
 | **Video / Multimodal APIs** | HTTP timeout on video generation | Video generation runs asynchronously (30s–180s) | Estimate first via `POST /v1/videos/estimate`, submit `POST /v1/videos`, and poll `GET /v1/videos/{id}` with exponential backoff |
 
 ---
 
-## Verified Official Ecosystem Integrations (Zero-Config Ready)
+## Verified Official Ecosystem Integrations (16 Upstream Merges Live)
 
-Skip manual JSON editing when using supported desktop clients, workflow platforms, or MCP directories:
+Skip manual JSON editing when using supported desktop clients, coding agents, workflow platforms, or MCP directories:
 
 | Platform | Status | How to Use |
 | --- | :---: | --- |
+| **[Claw Code (194K★)](https://github.com/ultraworkers/claw-code/pull/4120) & [Fabric (45K★)](https://github.com/danielmiessler/Fabric/pull/2497)** | **Merged (Native)** | First-class Ainestra Cloud setup & key-scoped provider merged upstream (`claw --model 'local/deepseek-v4-pro'` and `fabric --setup`) |
+| **[ModelScope FunClip (6.7K★)](https://github.com/modelscope/FunClip/pull/281) & [DeepChat](https://github.com/ThinkInAIXYZ/deepchat/pull/2793)** | **Merged (Native)** | Built-in **Ainestra Cloud** provider presets merged directly upstream for AI video clipping and desktop multi-model chat |
 | **[Official Dify Plugin Marketplace](https://marketplace.dify.ai/plugins/athrunchen/ainestra)** | **Merged & Live** | Install `athrunchen/ainestra` directly inside Dify ([PR #4512 merged](https://github.com/langgenius/dify-plugins/pull/4512); `v1.2.0` 20-frontier-model upgrade [PR #4521](https://github.com/langgenius/dify-plugins/pull/4521) + Multimodal Tool plugin [PR #4518](https://github.com/langgenius/dify-plugins/pull/4518)) |
-| **[DeepChat Desktop Client](https://github.com/ThinkInAIXYZ/deepchat/pull/2793)** | **Merged (Native)** | Select **Ainestra Cloud** directly from DeepChat's built-in provider list and paste your API key |
-| **[Official Global MCP Registry (5 Live) & 5/5 Multi-Arch GHCR Docker](https://registry.modelcontextprotocol.io/v0.1/servers?search=AthrunChen)** | **5 Live + Docker** | Published with SHA-256 `.mcpb` bundles, 5/5 Glama & `linux/amd64+arm64` GHCR containers (`docker run --rm -i ghcr.io/athrunchen/ainestra-multimodal-mcp:latest`, `prompt-cache-radar`, `mcp-tool-token-budget`, `hyperframes-ai-assets`, `toonflow-media-bridge`) |
-| **Curated MCP & Agent Skill Directories (8 Official Merges)** | **Merged & Live** | Listed across [TensorBlock MCP Index](https://www.tensorblock.co/mcp/servers/github-athrunchen-prompt-cache-radar-3153826f) (`#12232`/`#12601`), [Awesome MCP Servers](https://sagargupta.online/awesome-mcp-servers/) (`#1859`/`#1864`/`#1869`) & [Awesome Agent Skills](https://sagargupta.online/awesome-skills/?q=HyperFrames%20AI%20Assets) (`#137`) |
+| **[Official Global MCP Registry (5 Live) & 5/5 Multi-Arch GHCR Docker](https://registry.modelcontextprotocol.io/v0.1/servers?search=AthrunChen)** | **5 Live + Docker** | Published with SHA-256 `.mcpb` bundles, 5/5 Glama & `linux/amd64+arm64` GHCR containers (`v1.4.0` SSRF-hardened `ainestra-multimodal-mcp`, `prompt-cache-radar`, `mcp-tool-token-budget`, `hyperframes-ai-assets`, `toonflow-media-bridge`) |
+| **ToolSDK MCP Registry & Curated Directories (11 Merged Entries)** | **Merged & Live** | Listed in [ToolSDK MCP Registry (`#2480`/`#2489`)](https://github.com/toolsdk-ai/toolsdk-mcp-registry/pull/2480), [TensorBlock MCP Index](https://www.tensorblock.co/mcp/servers/github-athrunchen-prompt-cache-radar-3153826f), [Awesome MCP Servers](https://sagargupta.online/awesome-mcp-servers/), and [Awesome Agent Skills](https://sagargupta.online/awesome-skills/?q=HyperFrames%20AI%20Assets) |
 
 ---
 

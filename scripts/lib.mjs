@@ -327,7 +327,7 @@ export function renderMarkdownPricingSection(sanitized, lang = "en") {
     const estStr = isZh
       ? `¥${est.gateway_cny}（官价 ¥${est.official_cny}）`
       : `¥${est.gateway_cny} (vs ¥${est.official_cny})`;
-    const proto = m.platform === "anthropic" ? "Anthropic / OpenAI" : "OpenAI Chat & Responses";
+    const proto = m.platform === "anthropic" ? "Anthropic /v1/messages" : "OpenAI Chat & Responses";
     return `| \`${m.name}\` | ${m.provider} | ${proto} | ${usdIn} / ${usdOut} | ${gwIn} / ${gwOut} / ${gwCache} | ${sav} | ${estStr} |`;
   });
 
@@ -508,7 +508,7 @@ function renderHtmlPricingTable(sanitized, isZh = false) {
       return `<tr>
         <td><code>${escapeHtml(m.name)}</code></td>
         <td>${escapeHtml(m.provider)}</td>
-        <td>${escapeHtml(m.platform === "anthropic" ? "Anthropic / OpenAI" : "OpenAI Chat & Responses")}</td>
+        <td>${escapeHtml(m.platform === "anthropic" ? "Anthropic /v1/messages" : "OpenAI Chat & Responses")}</td>
         <td>${escapeHtml(fmtNum(m.source_usd_per_million.input, "$"))} / ${escapeHtml(fmtNum(m.source_usd_per_million.output, "$"))}</td>
         <td>${escapeHtml(fmtNum(m.gateway_cny_per_million.input, "¥"))} / ${escapeHtml(fmtNum(m.gateway_cny_per_million.output, "¥"))} / ${escapeHtml(fmtNum(m.gateway_cny_per_million.cache_read, "¥"))}</td>
         <td><span class="badge">${m.savings_percent !== null ? `${m.savings_percent.toFixed(1)}%` : "—"}</span></td>
@@ -594,6 +594,12 @@ const TROUBLESHOOTING_ITEMS = [
     symptom: "Model ID rejected or unexpected billing tier on large refactors",
     cause: "Hardcoded legacy model ID or routing routine lint/test fixes to a flagship reasoning model.",
     fix: "Use tiered routing: claude-opus-5-6 / claude-sonnet-5-6 / gpt-6.3-astra for architecture planning, deepseek-v4.1-flash / gemini-3.8-flash / glm-5.3-flash / kimi-k2.7-code for iterative edits.",
+  },
+  {
+    tool: "Protocol-to-Group Alignment",
+    symptom: "HTTP 400/404 when calling claude-fable-5 or claude-opus-4-8 on pure /v1/chat/completions",
+    cause: "Anthropic-group models (platform=anthropic in /api/v1/pricing/public) require native POST /v1/messages, while platform=openai models serve /v1/chat/completions & /v1/responses.",
+    fix: "Route Claude models to native /v1/messages (no trailing /v1 in ANTHROPIC_BASE_URL) and use deepseek-v4-pro, gpt-5.6-sol, gpt-5.6-terra, glm-5.2, or kimi-k3 on pure /v1/chat/completions clients.",
   },
   {
     tool: "MCP Tool Servers",
@@ -734,7 +740,7 @@ export function renderSite(sanitized, outDir, rawBenchmarks = null) {
     <div class="table-wrap"><table>
       <thead><tr><th>Family</th><th>Flagship Reasoning &amp; Coding</th><th>High-Throughput / Budget Tier</th><th>Native Wire Protocol</th></tr></thead>
       <tbody>
-        <tr><td><strong>Anthropic Claude</strong></td><td><code>claude-opus-5-6</code> · <code>claude-sonnet-5-6</code></td><td><code>claude-fable-5</code> · <code>claude-opus-4-8</code></td><td>Anthropic <code>/v1/messages</code> &amp; OpenAI</td></tr>
+        <tr><td><strong>Anthropic Claude</strong></td><td><code>claude-opus-5-6</code> · <code>claude-sonnet-5-6</code></td><td><code>claude-fable-5</code> · <code>claude-opus-4-8</code></td><td>Anthropic <code>/v1/messages</code> (native)</td></tr>
         <tr><td><strong>OpenAI GPT</strong></td><td><code>gpt-6.3-astra</code> · <code>gpt-6.2-sol</code></td><td><code>gpt-6.2-astra</code> · <code>gpt-5.6-terra</code></td><td>OpenAI Chat &amp; Responses (<code>/v1/responses</code>)</td></tr>
         <tr><td><strong>Google Gemini</strong></td><td><code>gemini-4-carbon</code> · <code>gemini-4-argon</code></td><td><code>gemini-3.8-flash</code> · <code>gemini-3.1-pro</code></td><td>Gemini <code>/v1beta</code> &amp; OpenAI</td></tr>
         <tr><td><strong>DeepSeek / GLM / Kimi / Qwen / MiniMax</strong></td><td><code>deepseek-v4-pro</code> · <code>kimi-k3</code> · <code>qwen-3.8-max</code></td><td><code>deepseek-v4.1-flash</code> · <code>glm-5.3-flash</code> · <code>kimi-k2.7-code</code> · <code>minimax-m3</code></td><td>OpenAI Chat &amp; Responses</td></tr>
@@ -757,11 +763,11 @@ npx -y github:AthrunChen/ai-model-price-bench
 # 3. Audit MCP tool schema token overhead before starting long agent sessions
 npx -y github:AthrunChen/mcp-tool-token-budget</code></pre>
 
-    <h2>Verified Official Ecosystem Integrations (Live &amp; Merged)</h2>
+    <h2>Verified Official Ecosystem Integrations (16 Upstream Merges Live)</h2>
     <div class="grid">
+      <div class="card"><h3>Coding &amp; CLI Frameworks</h3><p>Merged upstream in <a href="https://github.com/ultraworkers/claw-code/pull/4120"><strong>Claw Code</strong> (194K★, PR #4120)</a>, <a href="https://github.com/danielmiessler/Fabric/pull/2497"><strong>Fabric</strong> (45K★, PR #2497)</a>, <a href="https://github.com/ThinkInAIXYZ/deepchat/pull/2793"><strong>DeepChat</strong> (PR #2793)</a>, and <a href="https://github.com/modelscope/FunClip/pull/281"><strong>ModelScope FunClip</strong> (6.7K★, PR #281)</a>.</p></div>
       <div class="card"><h3>Official Dify Marketplace</h3><p>Install <a href="https://marketplace.dify.ai/plugins/athrunchen/ainestra"><code>athrunchen/ainestra</code></a> directly inside Dify (<a href="https://github.com/langgenius/dify-plugins/pull/4512">PR #4512 merged</a>; <code>v1.2.0</code> 20-frontier-model update <a href="https://github.com/langgenius/dify-plugins/pull/4521">#4521</a> + Multimodal Tool plugin <a href="https://github.com/langgenius/dify-plugins/pull/4518">#4518</a>).</p></div>
-      <div class="card"><h3>DeepChat Native Provider</h3><p>Built straight into DeepChat (<a href="https://github.com/ThinkInAIXYZ/deepchat/pull/2793">PR #2793 merged</a>) — pick <strong>Ainestra Cloud</strong> from the provider list and paste your API key.</p></div>
-      <div class="card"><h3>5/5 Official MCP Registry &amp; Multi-Arch GHCR Docker</h3><p>5 active servers on <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=AthrunChen"><code>registry.modelcontextprotocol.io</code></a>, Glama &amp; public <code>amd64+arm64</code> GHCR containers (<code>docker run --rm -i ghcr.io/athrunchen/*:latest</code>), plus 8 official upstream merges across TensorBlock &amp; <a href="https://sagargupta.online/awesome-mcp-servers/">Awesome MCP/Skills</a>.</p></div>
+      <div class="card"><h3>5/5 Official MCP Registry, ToolSDK &amp; GHCR Docker</h3><p>5 active servers on <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=AthrunChen"><code>registry.modelcontextprotocol.io</code></a>, Glama, <code>amd64+arm64</code> GHCR containers (<code>v1.4.0</code> SSRF-hardened), plus merged entries in <a href="https://github.com/toolsdk-ai/toolsdk-mcp-registry/pull/2480">ToolSDK MCP Registry (#2480/#2489)</a>, TensorBlock &amp; <a href="https://sagargupta.online/awesome-mcp-servers/">Awesome MCP/Skills</a>.</p></div>
     </div>
 
     <h2>Core Cost-Saving Playbook</h2>
@@ -789,7 +795,7 @@ npx -y github:AthrunChen/mcp-tool-token-budget</code></pre>
     <div class="table-wrap"><table>
       <thead><tr><th>模型家族</th><th>旗舰推理 / 架构设计</th><th>高性价比高频编码 / 并发</th><th>支持协议</th></tr></thead>
       <tbody>
-        <tr><td><strong>Anthropic Claude</strong></td><td><code>claude-opus-5-6</code> · <code>claude-sonnet-5-6</code></td><td><code>claude-fable-5</code> · <code>claude-opus-4-8</code></td><td>Anthropic <code>/v1/messages</code> &amp; OpenAI</td></tr>
+        <tr><td><strong>Anthropic Claude</strong></td><td><code>claude-opus-5-6</code> · <code>claude-sonnet-5-6</code></td><td><code>claude-fable-5</code> · <code>claude-opus-4-8</code></td><td>Anthropic <code>/v1/messages</code> (native)</td></tr>
         <tr><td><strong>OpenAI GPT</strong></td><td><code>gpt-6.3-astra</code> · <code>gpt-6.2-sol</code></td><td><code>gpt-6.2-astra</code> · <code>gpt-5.6-terra</code></td><td>OpenAI Chat &amp; Responses</td></tr>
         <tr><td><strong>Google Gemini</strong></td><td><code>gemini-4-carbon</code> · <code>gemini-4-argon</code></td><td><code>gemini-3.8-flash</code> · <code>gemini-3.1-pro</code></td><td>Gemini <code>/v1beta</code> &amp; OpenAI</td></tr>
         <tr><td><strong>DeepSeek / GLM / Kimi / Qwen / MiniMax</strong></td><td><code>deepseek-v4-pro</code> · <code>kimi-k3</code> · <code>qwen-3.8-max</code></td><td><code>deepseek-v4.1-flash</code> · <code>glm-5.3-flash</code> · <code>kimi-k2.7-code</code> · <code>minimax-m3</code></td><td>OpenAI Chat &amp; Responses</td></tr>
@@ -811,11 +817,11 @@ export ANTHROPIC_AUTH_TOKEN="你的_API_KEY"
 export OPENAI_BASE_URL="https://api.ainestracloud.com/v1"
 export OPENAI_API_KEY="你的_API_KEY"</code></pre>
 
-    <h2>已合入官方生态直连入口（免手写配置）</h2>
+    <h2>已合入官方生态直连入口（16 项上游合入已生效）</h2>
     <div class="grid">
+      <div class="card"><h3>主流编码与开源应用（原生合入）</h3><p>已正式合入 <a href="https://github.com/ultraworkers/claw-code/pull/4120"><strong>Claw Code</strong>（194K★，#4120）</a>、<a href="https://github.com/danielmiessler/Fabric/pull/2497"><strong>Fabric</strong>（45K★，#2497）</a>、<a href="https://github.com/ThinkInAIXYZ/deepchat/pull/2793"><strong>DeepChat</strong>（#2793）</a> 与 <a href="https://github.com/modelscope/FunClip/pull/281"><strong>阿里魔搭 FunClip</strong>（6.7K★，#281）</a>。</p></div>
       <div class="card"><h3>Dify 官方插件市场（已上架）</h3><p>在 Dify 插件市场安装 <a href="https://marketplace.dify.ai/plugins/athrunchen/ainestra"><code>athrunchen/ainestra</code></a>（<a href="https://github.com/langgenius/dify-plugins/pull/4512">PR #4512 已合入</a>；20 款前沿模型 <code>v1.2.0</code> 更新 <a href="https://github.com/langgenius/dify-plugins/pull/4521">#4521</a> + 多模态工作流插件 <a href="https://github.com/langgenius/dify-plugins/pull/4518">#4518</a>）。</p></div>
-      <div class="card"><h3>DeepChat 桌面客户端（原生内置）</h3><p>已正式合入 DeepChat 主干（<a href="https://github.com/ThinkInAIXYZ/deepchat/pull/2793">PR #2793 已合入</a>），在内置供应商中直接选择 <strong>Ainestra Cloud</strong> 即可对话。</p></div>
-      <div class="card"><h3>全球官方 MCP（5 项）&amp; 5/5 多架构 GHCR 镜像</h3><p>全线 5 仓覆盖 <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=AthrunChen">官方 MCP Registry</a>、Glama（含 <a href="https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp">A 级 <code>ainestra-multimodal-mcp</code></a>）及多架构 <code>ghcr.io</code> 容器镜像，已达成 8 项官方目录合入。</p></div>
+      <div class="card"><h3>全球官方 MCP（5 项）、ToolSDK 与多架构 GHCR</h3><p>全线 5 仓覆盖 <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=AthrunChen">官方 MCP Registry</a>、Glama 及多架构 <code>ghcr.io</code> 镜像（<code>v1.4.0</code> 安全加固），并已合入 <a href="https://github.com/toolsdk-ai/toolsdk-mcp-registry/pull/2480">ToolSDK MCP Registry（#2480/#2489）</a>、TensorBlock 与 Awesome MCP/Skills。</p></div>
     </div>
 
     <h2>四大核心省钱策略</h2>

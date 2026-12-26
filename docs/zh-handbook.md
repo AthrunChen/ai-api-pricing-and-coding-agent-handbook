@@ -9,12 +9,12 @@
 
 <!-- LIVE_PRICING_START -->
 
-> 数据来源：公开定价接口 `https://api.ainestracloud.com/api/v1/pricing/public`（仅含公开标价，目录更新时间 `2026-12-26T07:46:46.902388287Z`，共 8 款核心模型）。
+> 数据来源：公开定价接口 `https://api.ainestracloud.com/api/v1/pricing/public`（仅含公开标价，目录更新时间 `2026-12-26T07:56:05.931925447Z`，共 8 款核心模型）。
 
 | 模型 ID | 厂商 | 协议 | 官方参考 (USD/1M 进/出) | 网关公开价 (CNY/1M 进/出/缓存读) | 相对官价节省 | 典型月度开发估算 (10M进/2M出/40M缓读) |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
-| `claude-fable-5` | Anthropic | Anthropic / OpenAI | $10 / $50 | ¥14 / ¥70 / ¥1.4 | **80.6%** | ¥336（官价 ¥1728） |
-| `claude-opus-4-8` | Anthropic | Anthropic / OpenAI | $5 / $25 | ¥2 / ¥10 / ¥0.2 | **94.4%** | ¥48（官价 ¥864） |
+| `claude-fable-5` | Anthropic | Anthropic /v1/messages | $10 / $50 | ¥14 / ¥70 / ¥1.4 | **80.6%** | ¥336（官价 ¥1728） |
+| `claude-opus-4-8` | Anthropic | Anthropic /v1/messages | $5 / $25 | ¥2 / ¥10 / ¥0.2 | **94.4%** | ¥48（官价 ¥864） |
 | `deepseek-v4-pro` | OpenAI | OpenAI Chat & Responses | $1.32 / $3.96 | ¥0.26 / ¥0.79 / ¥0.01 | **97.2%** | ¥4.58（官价 ¥164.82） |
 | `glm-5.2` | OpenAI | OpenAI Chat & Responses | $1.4 / $4.4 | ¥0.27 / ¥0.86 / ¥0.05 | **97.3%** | ¥6.42（官价 ¥238.96） |
 | `gpt-5.6-luna` | OpenAI | OpenAI Chat & Responses | $0.2 / $1.2 | ¥0.04 / ¥0.24 / ¥0 | **97.2%** | ¥0.88（官价 ¥37.28） |
@@ -30,22 +30,22 @@
 
 <!-- LIVE_BENCHMARKS_START -->
 
-> 实测时间（UTC）：`2026-12-26T08:41:22.657Z`｜协议路由探活：**10/10 PASS**｜缓存曲线工作负载：`50M 总输入 + 2M 输出 / 月`（复现命令：`npm run benchmark`）。
+> 实测时间（UTC）：`2026-12-26T21:44:56.411Z`｜协议路由探活：**10/10 PASS**｜缓存曲线工作负载：`50M 总输入 + 2M 输出 / 月`（复现命令：`npm run benchmark`）。
 
 ### 四协议与多模态透传实测（零凭据可复现）
 
 | 协议 / 能力 | 方法与路径 | 预期状态 | 实测状态 | 实测中位耗时 | 结果 |
 | --- | --- | :---: | :---: | :---: | :---: |
-| **Edge TLS Health** | `GET /health` | `200` | `200` | 943 ms | **PASS** |
-| **Public Pricing JSON** | `GET /api/v1/pricing/public` | `200` | `200` | 409 ms | **PASS** |
-| **OpenAI Chat Completions** | `GET /v1/models` | `401` | `401` | 381 ms | **PASS** |
-| **OpenAI Responses API** | `POST /v1/responses` | `401` | `401` | 337 ms | **PASS** |
-| **Anthropic Native Messages** | `POST /v1/messages` | `401` | `401` | 360 ms | **PASS** |
-| **Google Gemini v1beta** | `POST /v1beta/models/gemini-3.8-flash:generateContent` | `401` | `401` | 354 ms | **PASS** |
-| **Image Generation API** | `POST /v1/images/generations` | `401` | `401` | 352 ms | **PASS** |
-| **Async Video Estimate** | `POST /v1/videos/estimate` | `401` | `401` | 370 ms | **PASS** |
-| **Async Music API** | `POST /v1/music/generations` | `401` | `401` | 374 ms | **PASS** |
-| **Async 3D Mesh API** | `POST /v1/3d/generations` | `401` | `401` | 354 ms | **PASS** |
+| **Edge TLS Health** | `GET /health` | `200` | `200` | 614 ms | **PASS** |
+| **Public Pricing JSON** | `GET /api/v1/pricing/public` | `200` | `200` | 324 ms | **PASS** |
+| **OpenAI Chat Completions** | `GET /v1/models` | `401` | `401` | 292 ms | **PASS** |
+| **OpenAI Responses API** | `POST /v1/responses` | `401` | `401` | 289 ms | **PASS** |
+| **Anthropic Native Messages** | `POST /v1/messages` | `401` | `401` | 297 ms | **PASS** |
+| **Google Gemini v1beta** | `POST /v1beta/models/gemini-3.8-flash:generateContent` | `401` | `401` | 281 ms | **PASS** |
+| **Image Generation API** | `POST /v1/images/generations` | `401` | `401` | 297 ms | **PASS** |
+| **Async Video Estimate** | `POST /v1/videos/estimate` | `401` | `401` | 277 ms | **PASS** |
+| **Async Music API** | `POST /v1/music/generations` | `401` | `401` | 296 ms | **PASS** |
+| **Async 3D Mesh API** | `POST /v1/3d/generations` | `401` | `401` | 277 ms | **PASS** |
 
 ### Prompt Cache 命中率成本曲线（0% → 50% → 80% → 90%，50M 输入 + 2M 输出/月）
 
@@ -70,9 +70,10 @@
 
 1. **Claude Code 报 `401` 或反复跳转登录页**：检查是否混用了旧的 `ANTHROPIC_API_KEY`，建议统一清理后配置 `ANTHROPIC_BASE_URL="https://api.ainestracloud.com"`（**不要加 `/v1`**）与 `ANTHROPIC_AUTH_TOKEN`。
 2. **Codex CLI / OpenAI SDK 报 `404`（双 `/v1/v1`）**：OpenAI 兼容客户端配置 `https://api.ainestracloud.com/v1`，Anthropic 原生客户端配置 `https://api.ainestracloud.com`。
-3. **长对话 Prompt Cache 命中率偏低**：将固定规则（`CLAUDE.md` / 架构约束）放在 System Prompt 顶部，避免每轮在头部插入动态时间或临时摘要；可使用 [prompt-cache-radar](https://github.com/AthrunChen/prompt-cache-radar) 本地观测实际缓存命中率。
-4. **MCP 工具过多导致上下文瞬间爆满**：每个 MCP 工具的 JSON Schema 每轮都会计入输入 Token；建议先跑 `npx -y github:AthrunChen/mcp-tool-token-budget` 清理低频工具。
-5. **多模态视频生成超时**：视频接口为异步长任务，先调用 `POST /v1/videos/estimate` 预估费用，再 `POST /v1/videos` 提交任务并按指数退避轮询状态。
+3. **协议与分组不匹配报错（`400`/`404`）**：`/api/v1/pricing/public` 中 `platform=anthropic` 的模型（如 `claude-fable-5`、`claude-opus-4-8`）须走原生 `/v1/messages` 端点；纯 `/v1/chat/completions` 客户端请选用 `platform=openai` 模型（如 `deepseek-v4-pro`、`gpt-5.6-sol`、`gpt-5.6-terra`、`glm-5.2`、`kimi-k3`）。
+4. **长对话 Prompt Cache 命中率偏低**：将固定规则（`CLAUDE.md` / 架构约束）放在 System Prompt 顶部，避免每轮在头部插入动态时间或临时摘要；可使用 [prompt-cache-radar](https://github.com/AthrunChen/prompt-cache-radar) 本地观测实际缓存命中率。
+5. **MCP 工具过多导致上下文瞬间爆满**：每个 MCP 工具的 JSON Schema 每轮都会计入输入 Token；建议先跑 `npx -y github:AthrunChen/mcp-tool-token-budget` 清理低频工具。
+6. **多模态视频生成超时**：视频接口为异步长任务，先调用 `POST /v1/videos/estimate` 预估费用，再 `POST /v1/videos` 提交任务并按指数退避轮询状态。
 
 ---
 
@@ -85,8 +86,8 @@
 
 ---
 
-## 四、已合入官方生态直连入口（免手写配置）
+## 四、已合入官方生态直连入口（16 项上游合入已生效）
 
+- **主流编码与开源应用（原生合入）**：已正式合入 [Claw Code（194K★，#4120）](https://github.com/ultraworkers/claw-code/pull/4120)、[Fabric（45K★，#2497）](https://github.com/danielmiessler/Fabric/pull/2497)、[阿里魔搭 FunClip（6.7K★，#281）](https://github.com/modelscope/FunClip/pull/281) 与 [DeepChat（#2793）](https://github.com/ThinkInAIXYZ/deepchat/pull/2793)，填入 API Key 即可原生直连。
 - **Dify 官方插件市场（已上架）**：在 Dify 插件市场安装 [`athrunchen/ainestra`](https://marketplace.dify.ai/plugins/athrunchen/ainestra)（[`langgenius/dify-plugins#4512`](https://github.com/langgenius/dify-plugins/pull/4512) 已合入；20 款前沿模型 `v1.2.0` 升级 [`#4521`](https://github.com/langgenius/dify-plugins/pull/4521) + 多模态 6 工具插件 [`#4518`](https://github.com/langgenius/dify-plugins/pull/4518)）。
-- **DeepChat 桌面客户端（已合入原生内置）**：在 DeepChat 内置供应商列表中直接选择 **Ainestra Cloud** 填入 API Key 即可使用（[`ThinkInAIXYZ/deepchat#2793`](https://github.com/ThinkInAIXYZ/deepchat/pull/2793)）。
-- **全球官方 MCP 注册表（5 项在架）& 5/5 多架构公开 GHCR Docker 镜像**：[`ainestra-multimodal-mcp v1.3.0`](https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp)（Glama A 级）、`prompt-cache-radar`、`mcp-tool-token-budget`、`hyperframes-ai-assets`、`toonflow-media-bridge` 已全线覆盖 [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/v0.1/servers?search=AthrunChen)、Glama 与公开多架构容器（一行直跑 `docker run --rm -i ghcr.io/athrunchen/<repo>:latest`），并已获 8 项官方目录合入（含 TensorBlock MCP Index、Awesome MCP Servers 与 Awesome Agent Skills）。
+- **全球官方 MCP 注册表（5 项）、ToolSDK 与 5/5 多架构公开 GHCR 镜像**：`ainestra-multimodal-mcp v1.4.0`（安全加固 + Glama A 级）、`prompt-cache-radar`、`mcp-tool-token-budget`、`hyperframes-ai-assets v1.2.0`、`toonflow-media-bridge` 全线覆盖 [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/v0.1/servers?search=AthrunChen)、Glama 与多架构容器，并已合入 [ToolSDK MCP Registry（#2480/#2489）](https://github.com/toolsdk-ai/toolsdk-mcp-registry/pull/2480)、TensorBlock 与 Awesome MCP/Skills。

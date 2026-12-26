@@ -129,6 +129,8 @@ test("renderMarkdownPricingSection and renderMarkdownBenchmarkSection render EN 
   const en = renderMarkdownPricingSection(clean, "en");
   const zh = renderMarkdownPricingSection(clean, "zh");
   assert.match(en, /`claude-opus-4-8`/);
+  assert.match(en, /Anthropic \/v1\/messages/);
+  assert.equal(en.includes("Anthropic / OpenAI"), false);
   assert.match(en, /94\.4%/);
   assert.match(zh, /公开定价接口/);
 
