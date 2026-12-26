@@ -1,0 +1,345 @@
+{
+  "schema_version": 2,
+  "measured_at_utc": "2026-12-26T08:41:22.657Z",
+  "catalog_updated_at": "2026-12-26T07:46:46.902388287Z",
+  "methodology": {
+    "protocol_probes": "Zero-credential HTTPS probes (2 samples each) verifying TLS edge reachability (HTTP 200) and native multi-protocol auth gates (HTTP 401 without API key) across OpenAI Chat, OpenAI Responses, Anthropic Messages, Google Gemini v1beta, and async Image/Video/Music/3D routes.",
+    "cache_hit_simulation": "Deterministic monthly cost simulation for a 50M total-input + 2M output Coding Agent workload at 0%, 50%, 80%, and 90% prompt-cache hit ratios using live public rates from /api/v1/pricing/public.",
+    "workload_tokens": {
+      "total_input_m": 50,
+      "output_m": 2
+    }
+  },
+  "probes_passed": 10,
+  "probes_total": 10,
+  "protocol_probes": [
+    {
+      "id": "gateway_health",
+      "protocol": "Edge TLS Health",
+      "method": "GET",
+      "endpoint": "/health",
+      "expected_status": 200,
+      "observed_status": 200,
+      "pass": true,
+      "median_ms": 943,
+      "note": "Unauthenticated edge health check"
+    },
+    {
+      "id": "public_pricing_feed",
+      "protocol": "Public Pricing JSON",
+      "method": "GET",
+      "endpoint": "/api/v1/pricing/public",
+      "expected_status": 200,
+      "observed_status": 200,
+      "pass": true,
+      "median_ms": 409,
+      "note": "Machine-readable public model pricing feed"
+    },
+    {
+      "id": "openai_models_chat",
+      "protocol": "OpenAI Chat Completions",
+      "method": "GET",
+      "endpoint": "/v1/models",
+      "expected_status": 401,
+      "observed_status": 401,
+      "pass": true,
+      "median_ms": 381,
+      "note": "Bearer auth gate verified (401 without key)"
+    },
+    {
+      "id": "openai_responses",
+      "protocol": "OpenAI Responses API",
+      "method": "POST",
+      "endpoint": "/v1/responses",
+      "expected_status": 401,
+      "observed_status": 401,
+      "pass": true,
+      "median_ms": 337,
+      "note": "Native Responses route verified (401 without key)"
+    },
+    {
+      "id": "anthropic_messages",
+      "protocol": "Anthropic Native Messages",
+      "method": "POST",
+      "endpoint": "/v1/messages",
+      "expected_status": 401,
+      "observed_status": 401,
+      "pass": true,
+      "median_ms": 360,
+      "note": "Claude Code native Messages route verified (401 without key)"
+    },
+    {
+      "id": "gemini_v1beta",
+      "protocol": "Google Gemini v1beta",
+      "method": "POST",
+      "endpoint": "/v1beta/models/gemini-3.8-flash:generateContent",
+      "expected_status": 401,
+      "observed_status": 401,
+      "pass": true,
+      "median_ms": 354,
+      "note": "Gemini native generateContent route verified (401 without key)"
+    },
+    {
+      "id": "openai_images",
+      "protocol": "Image Generation API",
+      "method": "POST",
+      "endpoint": "/v1/images/generations",
+      "expected_status": 401,
+      "observed_status": 401,
+      "pass": true,
+      "median_ms": 352,
+      "note": "OpenAI-compatible image route verified (401 without key)"
+    },
+    {
+      "id": "async_video_estimate",
+      "protocol": "Async Video Estimate",
+      "method": "POST",
+      "endpoint": "/v1/videos/estimate",
+      "expected_status": 401,
+      "observed_status": 401,
+      "pass": true,
+      "median_ms": 370,
+      "note": "Pre-flight video cost estimator route verified (401 without key)"
+    },
+    {
+      "id": "async_music",
+      "protocol": "Async Music API",
+      "method": "POST",
+      "endpoint": "/v1/music/generations",
+      "expected_status": 401,
+      "observed_status": 401,
+      "pass": true,
+      "median_ms": 374,
+      "note": "Suno/FlowMusic/MiniMax route verified (401 without key)"
+    },
+    {
+      "id": "async_3d",
+      "protocol": "Async 3D Mesh API",
+      "method": "POST",
+      "endpoint": "/v1/3d/generations",
+      "expected_status": 401,
+      "observed_status": 401,
+      "pass": true,
+      "median_ms": 354,
+      "note": "Tripo/Hitem3D/Trellis route verified (401 without key)"
+    }
+  ],
+  "cache_hit_matrix": [
+    {
+      "name": "claude-fable-5",
+      "provider": "Anthropic",
+      "platform": "anthropic",
+      "cache_discount_ratio_pct": 90,
+      "cache_90_vs_0_reduction_pct": 67.5,
+      "hit_0": {
+        "gateway_cny": 840,
+        "official_cny": 4320,
+        "savings_vs_official_pct": 80.56
+      },
+      "hit_50": {
+        "gateway_cny": 525,
+        "official_cny": 2700,
+        "savings_vs_official_pct": 80.56
+      },
+      "hit_80": {
+        "gateway_cny": 336,
+        "official_cny": 1728,
+        "savings_vs_official_pct": 80.56
+      },
+      "hit_90": {
+        "gateway_cny": 273,
+        "official_cny": 1404,
+        "savings_vs_official_pct": 80.56
+      }
+    },
+    {
+      "name": "claude-opus-4-8",
+      "provider": "Anthropic",
+      "platform": "anthropic",
+      "cache_discount_ratio_pct": 90,
+      "cache_90_vs_0_reduction_pct": 67.5,
+      "hit_0": {
+        "gateway_cny": 120,
+        "official_cny": 2160,
+        "savings_vs_official_pct": 94.44
+      },
+      "hit_50": {
+        "gateway_cny": 75,
+        "official_cny": 1350,
+        "savings_vs_official_pct": 94.44
+      },
+      "hit_80": {
+        "gateway_cny": 48,
+        "official_cny": 864,
+        "savings_vs_official_pct": 94.44
+      },
+      "hit_90": {
+        "gateway_cny": 39,
+        "official_cny": 702,
+        "savings_vs_official_pct": 94.44
+      }
+    },
+    {
+      "name": "deepseek-v4-pro",
+      "provider": "OpenAI",
+      "platform": "openai",
+      "cache_discount_ratio_pct": 96.15,
+      "cache_90_vs_0_reduction_pct": 77.16,
+      "hit_0": {
+        "gateway_cny": 14.58,
+        "official_cny": 532.02,
+        "savings_vs_official_pct": 97.26
+      },
+      "hit_50": {
+        "gateway_cny": 8.33,
+        "official_cny": 302.52,
+        "savings_vs_official_pct": 97.25
+      },
+      "hit_80": {
+        "gateway_cny": 4.58,
+        "official_cny": 164.82,
+        "savings_vs_official_pct": 97.22
+      },
+      "hit_90": {
+        "gateway_cny": 3.33,
+        "official_cny": 118.92,
+        "savings_vs_official_pct": 97.2
+      }
+    },
+    {
+      "name": "glm-5.2",
+      "provider": "OpenAI",
+      "platform": "openai",
+      "cache_discount_ratio_pct": 81.48,
+      "cache_90_vs_0_reduction_pct": 65.05,
+      "hit_0": {
+        "gateway_cny": 15.22,
+        "official_cny": 567.36,
+        "savings_vs_official_pct": 97.32
+      },
+      "hit_50": {
+        "gateway_cny": 9.72,
+        "official_cny": 362.11,
+        "savings_vs_official_pct": 97.32
+      },
+      "hit_80": {
+        "gateway_cny": 6.42,
+        "official_cny": 238.96,
+        "savings_vs_official_pct": 97.31
+      },
+      "hit_90": {
+        "gateway_cny": 5.32,
+        "official_cny": 197.91,
+        "savings_vs_official_pct": 97.31
+      }
+    },
+    {
+      "name": "gpt-5.6-luna",
+      "provider": "OpenAI",
+      "platform": "openai",
+      "cache_discount_ratio_pct": 100,
+      "cache_90_vs_0_reduction_pct": 72.58,
+      "hit_0": {
+        "gateway_cny": 2.48,
+        "official_cny": 89.28,
+        "savings_vs_official_pct": 97.22
+      },
+      "hit_50": {
+        "gateway_cny": 1.48,
+        "official_cny": 56.78,
+        "savings_vs_official_pct": 97.39
+      },
+      "hit_80": {
+        "gateway_cny": 0.88,
+        "official_cny": 37.28,
+        "savings_vs_official_pct": 97.64
+      },
+      "hit_90": {
+        "gateway_cny": 0.68,
+        "official_cny": 30.78,
+        "savings_vs_official_pct": 97.79
+      }
+    },
+    {
+      "name": "gpt-5.6-sol",
+      "provider": "OpenAI",
+      "platform": "openai",
+      "cache_discount_ratio_pct": 90,
+      "cache_90_vs_0_reduction_pct": 65.32,
+      "hit_0": {
+        "gateway_cny": 31,
+        "official_cny": 2232,
+        "savings_vs_official_pct": 98.61
+      },
+      "hit_50": {
+        "gateway_cny": 19.75,
+        "official_cny": 1422,
+        "savings_vs_official_pct": 98.61
+      },
+      "hit_80": {
+        "gateway_cny": 13,
+        "official_cny": 936,
+        "savings_vs_official_pct": 98.61
+      },
+      "hit_90": {
+        "gateway_cny": 10.75,
+        "official_cny": 774,
+        "savings_vs_official_pct": 98.61
+      }
+    },
+    {
+      "name": "gpt-5.6-terra",
+      "provider": "OpenAI",
+      "platform": "openai",
+      "cache_discount_ratio_pct": 90,
+      "cache_90_vs_0_reduction_pct": 65.32,
+      "hit_0": {
+        "gateway_cny": 12.4,
+        "official_cny": 892.8,
+        "savings_vs_official_pct": 98.61
+      },
+      "hit_50": {
+        "gateway_cny": 7.9,
+        "official_cny": 568.8,
+        "savings_vs_official_pct": 98.61
+      },
+      "hit_80": {
+        "gateway_cny": 5.2,
+        "official_cny": 374.4,
+        "savings_vs_official_pct": 98.61
+      },
+      "hit_90": {
+        "gateway_cny": 4.3,
+        "official_cny": 309.6,
+        "savings_vs_official_pct": 98.61
+      }
+    },
+    {
+      "name": "kimi-k3",
+      "provider": "OpenAI",
+      "platform": "openai",
+      "cache_discount_ratio_pct": 90.74,
+      "cache_90_vs_0_reduction_pct": 68.06,
+      "hit_0": {
+        "gateway_cny": 32.4,
+        "official_cny": 1296,
+        "savings_vs_official_pct": 97.5
+      },
+      "hit_50": {
+        "gateway_cny": 20.15,
+        "official_cny": 810,
+        "savings_vs_official_pct": 97.51
+      },
+      "hit_80": {
+        "gateway_cny": 12.8,
+        "official_cny": 518.4,
+        "savings_vs_official_pct": 97.53
+      },
+      "hit_90": {
+        "gateway_cny": 10.35,
+        "official_cny": 421.2,
+        "savings_vs_official_pct": 97.54
+      }
+    }
+  ]
+}

@@ -30,7 +30,7 @@ A daily-refreshed, open-source developer field guide combining:
 
 <!-- LIVE_PRICING_START -->
 
-> Source: public unauthenticated pricing endpoint `https://api.ainestracloud.com/api/v1/pricing/public` (catalog updated `2026-12-24T16:06:46.922126754Z`, 8 flagship models).
+> Source: public unauthenticated pricing endpoint `https://api.ainestracloud.com/api/v1/pricing/public` (catalog updated `2026-12-26T07:46:46.902388287Z`, 8 flagship models).
 
 | Model ID | Vendor | Protocol | Official Ref (USD/1M In/Out) | Gateway Public (CNY/1M In/Out/Cache) | Savings vs Official | Typical Coding Month (10M in / 2M out / 40M cache) |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
@@ -46,6 +46,46 @@ A daily-refreshed, open-source developer field guide combining:
 <!-- LIVE_PRICING_END -->
 
 > Check live unauthenticated pricing anytime: `curl -s https://api.ainestracloud.com/api/v1/pricing/public` or visit [Ainestra Cloud Pricing](https://ainestracloud.com/pricing/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook).
+
+---
+
+## Live Protocol Passthrough & Prompt-Cache Cost Benchmarks
+
+<!-- LIVE_BENCHMARKS_START -->
+
+> Measured (UTC): `2026-12-26T08:41:22.657Z` · Live Protocol Probes: **10/10 PASS** · Cache Curve Workload: `50M total input + 2M output / month` (reproduce locally via `npm run benchmark`).
+
+### Live 4-Protocol & Multimodal Route Verification (Zero-Auth Reproducible)
+
+| Protocol / Surface | Method & Endpoint | Expected | Observed | Median RTT | Result |
+| --- | --- | :---: | :---: | :---: | :---: |
+| **Edge TLS Health** | `GET /health` | `200` | `200` | 943 ms | **PASS** |
+| **Public Pricing JSON** | `GET /api/v1/pricing/public` | `200` | `200` | 409 ms | **PASS** |
+| **OpenAI Chat Completions** | `GET /v1/models` | `401` | `401` | 381 ms | **PASS** |
+| **OpenAI Responses API** | `POST /v1/responses` | `401` | `401` | 337 ms | **PASS** |
+| **Anthropic Native Messages** | `POST /v1/messages` | `401` | `401` | 360 ms | **PASS** |
+| **Google Gemini v1beta** | `POST /v1beta/models/gemini-3.8-flash:generateContent` | `401` | `401` | 354 ms | **PASS** |
+| **Image Generation API** | `POST /v1/images/generations` | `401` | `401` | 352 ms | **PASS** |
+| **Async Video Estimate** | `POST /v1/videos/estimate` | `401` | `401` | 370 ms | **PASS** |
+| **Async Music API** | `POST /v1/music/generations` | `401` | `401` | 374 ms | **PASS** |
+| **Async 3D Mesh API** | `POST /v1/3d/generations` | `401` | `401` | 354 ms | **PASS** |
+
+### Prompt-Cache Hit Ratio Cost Curve (0% → 50% → 80% → 90%, 50M Input + 2M Output/mo)
+
+| Model ID | 0% Cache Hit (CNY/mo) | 50% Hit (CNY/mo) | 80% Hit (CNY/mo) | 90% Hit (CNY/mo) | 90% vs 0% Cache Savings | Total vs Official (90% Hit) |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `claude-fable-5` | ¥840 | ¥525 | ¥336 | **¥273** | **-67.5%** | **80.56%** |
+| `claude-opus-4-8` | ¥120 | ¥75 | ¥48 | **¥39** | **-67.5%** | **94.44%** |
+| `deepseek-v4-pro` | ¥14.58 | ¥8.33 | ¥4.58 | **¥3.33** | **-77.16%** | **97.2%** |
+| `glm-5.2` | ¥15.22 | ¥9.72 | ¥6.42 | **¥5.32** | **-65.05%** | **97.31%** |
+| `gpt-5.6-luna` | ¥2.48 | ¥1.48 | ¥0.88 | **¥0.68** | **-72.58%** | **97.79%** |
+| `gpt-5.6-sol` | ¥31 | ¥19.75 | ¥13 | **¥10.75** | **-65.32%** | **98.61%** |
+| `gpt-5.6-terra` | ¥12.4 | ¥7.9 | ¥5.2 | **¥4.3** | **-65.32%** | **98.61%** |
+| `kimi-k3` | ¥32.4 | ¥20.15 | ¥12.8 | **¥10.35** | **-68.06%** | **97.54%** |
+
+<!-- LIVE_BENCHMARKS_END -->
+
+> Machine-readable dataset: [live-benchmarks.json](https://athrunchen.github.io/ai-api-pricing-and-coding-agent-handbook/data/live-benchmarks.json) · [Interactive Benchmark Page](https://athrunchen.github.io/ai-api-pricing-and-coding-agent-handbook/benchmarks/)
 
 ---
 

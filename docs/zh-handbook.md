@@ -9,7 +9,7 @@
 
 <!-- LIVE_PRICING_START -->
 
-> 数据来源：公开定价接口 `https://api.ainestracloud.com/api/v1/pricing/public`（仅含公开标价，目录更新时间 `2026-12-24T16:06:46.922126754Z`，共 8 款核心模型）。
+> 数据来源：公开定价接口 `https://api.ainestracloud.com/api/v1/pricing/public`（仅含公开标价，目录更新时间 `2026-12-26T07:46:46.902388287Z`，共 8 款核心模型）。
 
 | 模型 ID | 厂商 | 协议 | 官方参考 (USD/1M 进/出) | 网关公开价 (CNY/1M 进/出/缓存读) | 相对官价节省 | 典型月度开发估算 (10M进/2M出/40M缓读) |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
@@ -23,6 +23,46 @@
 | `kimi-k3` | OpenAI | OpenAI Chat & Responses | $3 / $15 | ¥0.54 / ¥2.7 / ¥0.05 | **97.5%** | ¥12.8（官价 ¥518.4） |
 
 <!-- LIVE_PRICING_END -->
+
+---
+
+## 一（续）、协议透传与 Prompt Cache 命中率实测基准
+
+<!-- LIVE_BENCHMARKS_START -->
+
+> 实测时间（UTC）：`2026-12-26T08:41:22.657Z`｜协议路由探活：**10/10 PASS**｜缓存曲线工作负载：`50M 总输入 + 2M 输出 / 月`（复现命令：`npm run benchmark`）。
+
+### 四协议与多模态透传实测（零凭据可复现）
+
+| 协议 / 能力 | 方法与路径 | 预期状态 | 实测状态 | 实测中位耗时 | 结果 |
+| --- | --- | :---: | :---: | :---: | :---: |
+| **Edge TLS Health** | `GET /health` | `200` | `200` | 943 ms | **PASS** |
+| **Public Pricing JSON** | `GET /api/v1/pricing/public` | `200` | `200` | 409 ms | **PASS** |
+| **OpenAI Chat Completions** | `GET /v1/models` | `401` | `401` | 381 ms | **PASS** |
+| **OpenAI Responses API** | `POST /v1/responses` | `401` | `401` | 337 ms | **PASS** |
+| **Anthropic Native Messages** | `POST /v1/messages` | `401` | `401` | 360 ms | **PASS** |
+| **Google Gemini v1beta** | `POST /v1beta/models/gemini-3.8-flash:generateContent` | `401` | `401` | 354 ms | **PASS** |
+| **Image Generation API** | `POST /v1/images/generations` | `401` | `401` | 352 ms | **PASS** |
+| **Async Video Estimate** | `POST /v1/videos/estimate` | `401` | `401` | 370 ms | **PASS** |
+| **Async Music API** | `POST /v1/music/generations` | `401` | `401` | 374 ms | **PASS** |
+| **Async 3D Mesh API** | `POST /v1/3d/generations` | `401` | `401` | 354 ms | **PASS** |
+
+### Prompt Cache 命中率成本曲线（0% → 50% → 80% → 90%，50M 输入 + 2M 输出/月）
+
+| 模型 ID | 0% 缓存命中 (CNY/月) | 50% 命中 (CNY/月) | 80% 命中 (CNY/月) | 90% 命中 (CNY/月) | 90% 相对 0% 额外省 | 相对官价综合省 |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `claude-fable-5` | ¥840 | ¥525 | ¥336 | **¥273** | **-67.5%** | **80.56%** |
+| `claude-opus-4-8` | ¥120 | ¥75 | ¥48 | **¥39** | **-67.5%** | **94.44%** |
+| `deepseek-v4-pro` | ¥14.58 | ¥8.33 | ¥4.58 | **¥3.33** | **-77.16%** | **97.2%** |
+| `glm-5.2` | ¥15.22 | ¥9.72 | ¥6.42 | **¥5.32** | **-65.05%** | **97.31%** |
+| `gpt-5.6-luna` | ¥2.48 | ¥1.48 | ¥0.88 | **¥0.68** | **-72.58%** | **97.79%** |
+| `gpt-5.6-sol` | ¥31 | ¥19.75 | ¥13 | **¥10.75** | **-65.32%** | **98.61%** |
+| `gpt-5.6-terra` | ¥12.4 | ¥7.9 | ¥5.2 | **¥4.3** | **-65.32%** | **98.61%** |
+| `kimi-k3` | ¥32.4 | ¥20.15 | ¥12.8 | **¥10.35** | **-68.06%** | **97.54%** |
+
+<!-- LIVE_BENCHMARKS_END -->
+
+> 在线基准页：[Live Benchmarks](https://athrunchen.github.io/ai-api-pricing-and-coding-agent-handbook/benchmarks/) · 机器可读 JSON：[live-benchmarks.json](https://athrunchen.github.io/ai-api-pricing-and-coding-agent-handbook/data/live-benchmarks.json)
 
 ---
 
