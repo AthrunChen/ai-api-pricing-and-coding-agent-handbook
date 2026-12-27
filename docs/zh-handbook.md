@@ -30,22 +30,22 @@
 
 <!-- LIVE_BENCHMARKS_START -->
 
-> 实测时间（UTC）：`2026-12-27T05:40:07.056Z`｜协议路由探活：**10/10 PASS**｜缓存曲线工作负载：`50M 总输入 + 2M 输出 / 月`（复现命令：`npm run benchmark`）。
+> 实测时间（UTC）：`2026-12-27T10:41:51.687Z`｜协议路由探活：**10/10 PASS**｜缓存曲线工作负载：`50M 总输入 + 2M 输出 / 月`（复现命令：`npm run benchmark`）。
 
 ### 四协议与多模态透传实测（零凭据可复现）
 
 | 协议 / 能力 | 方法与路径 | 预期状态 | 实测状态 | 实测中位耗时 | 结果 |
 | --- | --- | :---: | :---: | :---: | :---: |
-| **Edge TLS Health** | `GET /health` | `200` | `200` | 821 ms | **PASS** |
-| **Public Pricing JSON** | `GET /api/v1/pricing/public` | `200` | `200` | 413 ms | **PASS** |
-| **OpenAI Chat Completions** | `GET /v1/models` | `401` | `401` | 345 ms | **PASS** |
-| **OpenAI Responses API** | `POST /v1/responses` | `401` | `401` | 363 ms | **PASS** |
-| **Anthropic Native Messages** | `POST /v1/messages` | `401` | `401` | 366 ms | **PASS** |
-| **Google Gemini v1beta** | `POST /v1beta/models/gemini-3.8-flash:generateContent` | `401` | `401` | 353 ms | **PASS** |
-| **Image Generation API** | `POST /v1/images/generations` | `401` | `401` | 350 ms | **PASS** |
-| **Async Video Estimate** | `POST /v1/videos/estimate` | `401` | `401` | 352 ms | **PASS** |
-| **Async Music API** | `POST /v1/music/generations` | `401` | `401` | 353 ms | **PASS** |
-| **Async 3D Mesh API** | `POST /v1/3d/generations` | `401` | `401` | 332 ms | **PASS** |
+| **Edge TLS Health** | `GET /health` | `200` | `200` | 655 ms | **PASS** |
+| **Public Pricing JSON** | `GET /api/v1/pricing/public` | `200` | `200` | 338 ms | **PASS** |
+| **OpenAI Chat Completions** | `GET /v1/models` | `401` | `401` | 309 ms | **PASS** |
+| **OpenAI Responses API** | `POST /v1/responses` | `401` | `401` | 311 ms | **PASS** |
+| **Anthropic Native Messages** | `POST /v1/messages` | `401` | `401` | 291 ms | **PASS** |
+| **Google Gemini v1beta** | `POST /v1beta/models/gemini-3.8-flash:generateContent` | `401` | `401` | 306 ms | **PASS** |
+| **Image Generation API** | `POST /v1/images/generations` | `401` | `401` | 318 ms | **PASS** |
+| **Async Video Estimate** | `POST /v1/videos/estimate` | `401` | `401` | 314 ms | **PASS** |
+| **Async Music API** | `POST /v1/music/generations` | `401` | `401` | 318 ms | **PASS** |
+| **Async 3D Mesh API** | `POST /v1/3d/generations` | `401` | `401` | 319 ms | **PASS** |
 
 ### Prompt Cache 命中率成本曲线（0% → 50% → 80% → 90%，50M 输入 + 2M 输出/月）
 
@@ -82,7 +82,7 @@
 - **架构设计与疑难排障（旗舰推理层）**：`claude-opus-5-6` / `claude-sonnet-5-6` / `gpt-6.3-astra` / `gemini-4-carbon`（强推理 + 稳定缓存命中）。
 - **高频改代码、补单测、文档生成（高性价比层）**：`deepseek-v4.1-flash` / `deepseek-v4-pro` / `gemini-3.8-flash` / `glm-5.3-flash` / `kimi-k2.7-code` / `qwen-3.8-max` / `minimax-m3`。
 - **OpenAI Chat / Responses 与结构化输出**：`gpt-6.3-astra` / `gpt-6.2-sol` / `gpt-6.2-astra`。
-- **一键获取多协议统一 Key**：[前往 Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook)。
+- **一键获取多协议统一 Key**：[前往 Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook)（旗舰选型对比：[Claude Opus 5.6 vs GPT-6.3 Astra](https://ainestracloud.com/zh-hans/compare/claude-opus-5-6-vs-gpt-6-3-astra/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook) · [DeepSeek V4 vs Claude Sonnet 5.6](https://ainestracloud.com/zh-hans/compare/deepseek-v4-vs-claude-sonnet-5-6/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook)）。
 
 ---
 

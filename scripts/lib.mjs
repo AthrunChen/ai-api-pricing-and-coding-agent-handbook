@@ -746,6 +746,7 @@ export function renderSite(sanitized, outDir, rawBenchmarks = null) {
         <tr><td><strong>DeepSeek / GLM / Kimi / Qwen / MiniMax</strong></td><td><code>deepseek-v4-pro</code> · <code>kimi-k3</code> · <code>qwen-3.8-max</code></td><td><code>deepseek-v4.1-flash</code> · <code>glm-5.3-flash</code> · <code>kimi-k2.7-code</code> · <code>minimax-m3</code></td><td>OpenAI Chat &amp; Responses</td></tr>
       </tbody>
     </table></div>
+    <p style="color:var(--muted)">Head-to-head model guides: <a href="https://ainestracloud.com/compare/claude-opus-5-6-vs-gpt-6-3-astra/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=ai-api-pricing-and-coding-agent-handbook">Claude Opus 5.6 vs GPT-6.3 Astra</a> · <a href="https://ainestracloud.com/compare/deepseek-v4-vs-claude-sonnet-5-6/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=ai-api-pricing-and-coding-agent-handbook">DeepSeek V4 vs Claude Sonnet 5.6</a>.</p>
 
     <h2>Live Public Model Pricing (${sanitized.model_count} Public Benchmark Models)</h2>
     <p style="color:var(--muted)">Catalog updated: <code>${escapeHtml(sanitized.catalog_updated_at)}</code> · Public unauthenticated feed: <code>https://api.ainestracloud.com/api/v1/pricing/public</code></p>
@@ -801,6 +802,7 @@ npx -y github:AthrunChen/mcp-tool-token-budget</code></pre>
         <tr><td><strong>DeepSeek / GLM / Kimi / Qwen / MiniMax</strong></td><td><code>deepseek-v4-pro</code> · <code>kimi-k3</code> · <code>qwen-3.8-max</code></td><td><code>deepseek-v4.1-flash</code> · <code>glm-5.3-flash</code> · <code>kimi-k2.7-code</code> · <code>minimax-m3</code></td><td>OpenAI Chat &amp; Responses</td></tr>
       </tbody>
     </table></div>
+    <p style="color:var(--muted)">旗舰模型深度对比：<a href="https://ainestracloud.com/zh-hans/compare/claude-opus-5-6-vs-gpt-6-3-astra/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=ai-api-pricing-and-coding-agent-handbook">Claude Opus 5.6 vs GPT-6.3 Astra</a> · <a href="https://ainestracloud.com/zh-hans/compare/deepseek-v4-vs-claude-sonnet-5-6/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=ai-api-pricing-and-coding-agent-handbook">DeepSeek V4 vs Claude Sonnet 5.6</a>。</p>
 
     <h2>公开模型实时价格对比（共 ${sanitized.model_count} 款基准模型）</h2>
     <p style="color:var(--muted)">公开目录更新时间：<code>${escapeHtml(sanitized.catalog_updated_at)}</code> · 零登录公开接口：<code>https://api.ainestracloud.com/api/v1/pricing/public</code></p>

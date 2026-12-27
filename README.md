@@ -22,7 +22,7 @@ A daily-refreshed, open-source developer field guide combining:
 | **Google Gemini** | `gemini-4-carbon` · `gemini-4-argon` | `gemini-3.8-flash` · `gemini-3.1-pro` | Gemini `/v1beta` & OpenAI |
 | **DeepSeek / GLM / Kimi / Qwen / MiniMax** | `deepseek-v4-pro` · `kimi-k3` · `qwen-3.8-max` | `deepseek-v4.1-flash` · `glm-5.3-flash` · `kimi-k2.7-code` · `minimax-m3` | OpenAI Chat & Responses |
 
-> Full live catalog discovery: `GET https://api.ainestracloud.com/v1/models` with your key, or see [Ainestra Cloud Docs](https://docs.ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook).
+> Full live catalog discovery: `GET https://api.ainestracloud.com/v1/models` with your key, see [Ainestra Cloud Docs](https://docs.ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook), or read head-to-head model comparisons: [Claude Opus 5.6 vs GPT-6.3 Astra](https://ainestracloud.com/compare/claude-opus-5-6-vs-gpt-6-3-astra/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook) · [DeepSeek V4 vs Claude Sonnet 5.6](https://ainestracloud.com/compare/deepseek-v4-vs-claude-sonnet-5-6/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook).
 
 ---
 
@@ -53,22 +53,22 @@ A daily-refreshed, open-source developer field guide combining:
 
 <!-- LIVE_BENCHMARKS_START -->
 
-> Measured (UTC): `2026-12-27T05:40:07.056Z` · Live Protocol Probes: **10/10 PASS** · Cache Curve Workload: `50M total input + 2M output / month` (reproduce locally via `npm run benchmark`).
+> Measured (UTC): `2026-12-27T10:41:51.687Z` · Live Protocol Probes: **10/10 PASS** · Cache Curve Workload: `50M total input + 2M output / month` (reproduce locally via `npm run benchmark`).
 
 ### Live 4-Protocol & Multimodal Route Verification (Zero-Auth Reproducible)
 
 | Protocol / Surface | Method & Endpoint | Expected | Observed | Median RTT | Result |
 | --- | --- | :---: | :---: | :---: | :---: |
-| **Edge TLS Health** | `GET /health` | `200` | `200` | 821 ms | **PASS** |
-| **Public Pricing JSON** | `GET /api/v1/pricing/public` | `200` | `200` | 413 ms | **PASS** |
-| **OpenAI Chat Completions** | `GET /v1/models` | `401` | `401` | 345 ms | **PASS** |
-| **OpenAI Responses API** | `POST /v1/responses` | `401` | `401` | 363 ms | **PASS** |
-| **Anthropic Native Messages** | `POST /v1/messages` | `401` | `401` | 366 ms | **PASS** |
-| **Google Gemini v1beta** | `POST /v1beta/models/gemini-3.8-flash:generateContent` | `401` | `401` | 353 ms | **PASS** |
-| **Image Generation API** | `POST /v1/images/generations` | `401` | `401` | 350 ms | **PASS** |
-| **Async Video Estimate** | `POST /v1/videos/estimate` | `401` | `401` | 352 ms | **PASS** |
-| **Async Music API** | `POST /v1/music/generations` | `401` | `401` | 353 ms | **PASS** |
-| **Async 3D Mesh API** | `POST /v1/3d/generations` | `401` | `401` | 332 ms | **PASS** |
+| **Edge TLS Health** | `GET /health` | `200` | `200` | 655 ms | **PASS** |
+| **Public Pricing JSON** | `GET /api/v1/pricing/public` | `200` | `200` | 338 ms | **PASS** |
+| **OpenAI Chat Completions** | `GET /v1/models` | `401` | `401` | 309 ms | **PASS** |
+| **OpenAI Responses API** | `POST /v1/responses` | `401` | `401` | 311 ms | **PASS** |
+| **Anthropic Native Messages** | `POST /v1/messages` | `401` | `401` | 291 ms | **PASS** |
+| **Google Gemini v1beta** | `POST /v1beta/models/gemini-3.8-flash:generateContent` | `401` | `401` | 306 ms | **PASS** |
+| **Image Generation API** | `POST /v1/images/generations` | `401` | `401` | 318 ms | **PASS** |
+| **Async Video Estimate** | `POST /v1/videos/estimate` | `401` | `401` | 314 ms | **PASS** |
+| **Async Music API** | `POST /v1/music/generations` | `401` | `401` | 318 ms | **PASS** |
+| **Async 3D Mesh API** | `POST /v1/3d/generations` | `401` | `401` | 319 ms | **PASS** |
 
 ### Prompt-Cache Hit Ratio Cost Curve (0% → 50% → 80% → 90%, 50M Input + 2M Output/mo)
 
