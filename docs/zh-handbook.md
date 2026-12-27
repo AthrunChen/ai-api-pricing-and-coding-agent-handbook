@@ -30,22 +30,22 @@
 
 <!-- LIVE_BENCHMARKS_START -->
 
-> 实测时间（UTC）：`2026-12-27T10:41:51.687Z`｜协议路由探活：**10/10 PASS**｜缓存曲线工作负载：`50M 总输入 + 2M 输出 / 月`（复现命令：`npm run benchmark`）。
+> 实测时间（UTC）：`2026-12-27T17:38:30.587Z`｜协议路由探活：**10/10 PASS**｜缓存曲线工作负载：`50M 总输入 + 2M 输出 / 月`（复现命令：`npm run benchmark`）。
 
 ### 四协议与多模态透传实测（零凭据可复现）
 
 | 协议 / 能力 | 方法与路径 | 预期状态 | 实测状态 | 实测中位耗时 | 结果 |
 | --- | --- | :---: | :---: | :---: | :---: |
-| **Edge TLS Health** | `GET /health` | `200` | `200` | 655 ms | **PASS** |
-| **Public Pricing JSON** | `GET /api/v1/pricing/public` | `200` | `200` | 338 ms | **PASS** |
-| **OpenAI Chat Completions** | `GET /v1/models` | `401` | `401` | 309 ms | **PASS** |
-| **OpenAI Responses API** | `POST /v1/responses` | `401` | `401` | 311 ms | **PASS** |
-| **Anthropic Native Messages** | `POST /v1/messages` | `401` | `401` | 291 ms | **PASS** |
-| **Google Gemini v1beta** | `POST /v1beta/models/gemini-3.8-flash:generateContent` | `401` | `401` | 306 ms | **PASS** |
-| **Image Generation API** | `POST /v1/images/generations` | `401` | `401` | 318 ms | **PASS** |
-| **Async Video Estimate** | `POST /v1/videos/estimate` | `401` | `401` | 314 ms | **PASS** |
-| **Async Music API** | `POST /v1/music/generations` | `401` | `401` | 318 ms | **PASS** |
-| **Async 3D Mesh API** | `POST /v1/3d/generations` | `401` | `401` | 319 ms | **PASS** |
+| **Edge TLS Health** | `GET /health` | `200` | `200` | 662 ms | **PASS** |
+| **Public Pricing JSON** | `GET /api/v1/pricing/public` | `200` | `200` | 337 ms | **PASS** |
+| **OpenAI Chat Completions** | `GET /v1/models` | `401` | `401` | 317 ms | **PASS** |
+| **OpenAI Responses API** | `POST /v1/responses` | `401` | `401` | 324 ms | **PASS** |
+| **Anthropic Native Messages** | `POST /v1/messages` | `401` | `401` | 323 ms | **PASS** |
+| **Google Gemini v1beta** | `POST /v1beta/models/gemini-3.8-flash:generateContent` | `401` | `401` | 301 ms | **PASS** |
+| **Image Generation API** | `POST /v1/images/generations` | `401` | `401` | 310 ms | **PASS** |
+| **Async Video Estimate** | `POST /v1/videos/estimate` | `401` | `401` | 301 ms | **PASS** |
+| **Async Music API** | `POST /v1/music/generations` | `401` | `401` | 301 ms | **PASS** |
+| **Async 3D Mesh API** | `POST /v1/3d/generations` | `401` | `401` | 300 ms | **PASS** |
 
 ### Prompt Cache 命中率成本曲线（0% → 50% → 80% → 90%，50M 输入 + 2M 输出/月）
 

@@ -53,22 +53,22 @@ A daily-refreshed, open-source developer field guide combining:
 
 <!-- LIVE_BENCHMARKS_START -->
 
-> Measured (UTC): `2026-12-27T10:41:51.687Z` · Live Protocol Probes: **10/10 PASS** · Cache Curve Workload: `50M total input + 2M output / month` (reproduce locally via `npm run benchmark`).
+> Measured (UTC): `2026-12-27T17:38:30.587Z` · Live Protocol Probes: **10/10 PASS** · Cache Curve Workload: `50M total input + 2M output / month` (reproduce locally via `npm run benchmark`).
 
 ### Live 4-Protocol & Multimodal Route Verification (Zero-Auth Reproducible)
 
 | Protocol / Surface | Method & Endpoint | Expected | Observed | Median RTT | Result |
 | --- | --- | :---: | :---: | :---: | :---: |
-| **Edge TLS Health** | `GET /health` | `200` | `200` | 655 ms | **PASS** |
-| **Public Pricing JSON** | `GET /api/v1/pricing/public` | `200` | `200` | 338 ms | **PASS** |
-| **OpenAI Chat Completions** | `GET /v1/models` | `401` | `401` | 309 ms | **PASS** |
-| **OpenAI Responses API** | `POST /v1/responses` | `401` | `401` | 311 ms | **PASS** |
-| **Anthropic Native Messages** | `POST /v1/messages` | `401` | `401` | 291 ms | **PASS** |
-| **Google Gemini v1beta** | `POST /v1beta/models/gemini-3.8-flash:generateContent` | `401` | `401` | 306 ms | **PASS** |
-| **Image Generation API** | `POST /v1/images/generations` | `401` | `401` | 318 ms | **PASS** |
-| **Async Video Estimate** | `POST /v1/videos/estimate` | `401` | `401` | 314 ms | **PASS** |
-| **Async Music API** | `POST /v1/music/generations` | `401` | `401` | 318 ms | **PASS** |
-| **Async 3D Mesh API** | `POST /v1/3d/generations` | `401` | `401` | 319 ms | **PASS** |
+| **Edge TLS Health** | `GET /health` | `200` | `200` | 662 ms | **PASS** |
+| **Public Pricing JSON** | `GET /api/v1/pricing/public` | `200` | `200` | 337 ms | **PASS** |
+| **OpenAI Chat Completions** | `GET /v1/models` | `401` | `401` | 317 ms | **PASS** |
+| **OpenAI Responses API** | `POST /v1/responses` | `401` | `401` | 324 ms | **PASS** |
+| **Anthropic Native Messages** | `POST /v1/messages` | `401` | `401` | 323 ms | **PASS** |
+| **Google Gemini v1beta** | `POST /v1beta/models/gemini-3.8-flash:generateContent` | `401` | `401` | 301 ms | **PASS** |
+| **Image Generation API** | `POST /v1/images/generations` | `401` | `401` | 310 ms | **PASS** |
+| **Async Video Estimate** | `POST /v1/videos/estimate` | `401` | `401` | 301 ms | **PASS** |
+| **Async Music API** | `POST /v1/music/generations` | `401` | `401` | 301 ms | **PASS** |
+| **Async 3D Mesh API** | `POST /v1/3d/generations` | `401` | `401` | 300 ms | **PASS** |
 
 ### Prompt-Cache Hit Ratio Cost Curve (0% → 50% → 80% → 90%, 50M Input + 2M Output/mo)
 
