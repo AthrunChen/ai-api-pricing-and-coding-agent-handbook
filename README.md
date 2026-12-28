@@ -53,22 +53,22 @@ A daily-refreshed, open-source developer field guide combining:
 
 <!-- LIVE_BENCHMARKS_START -->
 
-> Measured (UTC): `2026-12-27T17:38:30.587Z` · Live Protocol Probes: **10/10 PASS** · Cache Curve Workload: `50M total input + 2M output / month` (reproduce locally via `npm run benchmark`).
+> Measured (UTC): `2026-12-28T00:47:04.186Z` · Live Protocol Probes: **10/10 PASS** · Cache Curve Workload: `50M total input + 2M output / month` (reproduce locally via `npm run benchmark`).
 
 ### Live 4-Protocol & Multimodal Route Verification (Zero-Auth Reproducible)
 
 | Protocol / Surface | Method & Endpoint | Expected | Observed | Median RTT | Result |
 | --- | --- | :---: | :---: | :---: | :---: |
-| **Edge TLS Health** | `GET /health` | `200` | `200` | 662 ms | **PASS** |
-| **Public Pricing JSON** | `GET /api/v1/pricing/public` | `200` | `200` | 337 ms | **PASS** |
-| **OpenAI Chat Completions** | `GET /v1/models` | `401` | `401` | 317 ms | **PASS** |
-| **OpenAI Responses API** | `POST /v1/responses` | `401` | `401` | 324 ms | **PASS** |
-| **Anthropic Native Messages** | `POST /v1/messages` | `401` | `401` | 323 ms | **PASS** |
-| **Google Gemini v1beta** | `POST /v1beta/models/gemini-3.8-flash:generateContent` | `401` | `401` | 301 ms | **PASS** |
-| **Image Generation API** | `POST /v1/images/generations` | `401` | `401` | 310 ms | **PASS** |
-| **Async Video Estimate** | `POST /v1/videos/estimate` | `401` | `401` | 301 ms | **PASS** |
-| **Async Music API** | `POST /v1/music/generations` | `401` | `401` | 301 ms | **PASS** |
-| **Async 3D Mesh API** | `POST /v1/3d/generations` | `401` | `401` | 300 ms | **PASS** |
+| **Edge TLS Health** | `GET /health` | `200` | `200` | 725 ms | **PASS** |
+| **Public Pricing JSON** | `GET /api/v1/pricing/public` | `200` | `200` | 363 ms | **PASS** |
+| **OpenAI Chat Completions** | `GET /v1/models` | `401` | `401` | 332 ms | **PASS** |
+| **OpenAI Responses API** | `POST /v1/responses` | `401` | `401` | 339 ms | **PASS** |
+| **Anthropic Native Messages** | `POST /v1/messages` | `401` | `401` | 310 ms | **PASS** |
+| **Google Gemini v1beta** | `POST /v1beta/models/gemini-3.8-flash:generateContent` | `401` | `401` | 312 ms | **PASS** |
+| **Image Generation API** | `POST /v1/images/generations` | `401` | `401` | 334 ms | **PASS** |
+| **Async Video Estimate** | `POST /v1/videos/estimate` | `401` | `401` | 333 ms | **PASS** |
+| **Async Music API** | `POST /v1/music/generations` | `401` | `401` | 320 ms | **PASS** |
+| **Async 3D Mesh API** | `POST /v1/3d/generations` | `401` | `401` | 349 ms | **PASS** |
 
 ### Prompt-Cache Hit Ratio Cost Curve (0% → 50% → 80% → 90%, 50M Input + 2M Output/mo)
 
@@ -103,17 +103,17 @@ A daily-refreshed, open-source developer field guide combining:
 
 ---
 
-## Verified Official Ecosystem Integrations (19 Upstream Merges Live · 430K+★)
+## Verified Official Ecosystem Integrations (20 Upstream Merges Live · 502.5K★)
 
 Skip manual JSON editing when using supported desktop clients, coding agents, workflow platforms, or MCP directories (full directory on [ainestracloud.com/ecosystem/](https://ainestracloud.com/ecosystem/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook)):
 
 | Platform | Status | How to Use |
 | --- | :---: | --- |
-| **[Claw Code (194K★)](https://github.com/ultraworkers/claw-code/pull/4120), [MoneyPrinterTurbo (150.9K★)](https://github.com/harry0703/MoneyPrinterTurbo/pull/2003) & [Fabric (45K★)](https://github.com/danielmiessler/Fabric/pull/2497)** | **Merged (Native)** | First-class Ainestra Cloud setup & built-in providers merged upstream (`claw --model 'local/deepseek-v4-pro'`, MoneyPrinterTurbo WebUI/TOML, `fabric --setup`) |
+| **[Claw Code (194K★)](https://github.com/ultraworkers/claw-code/pull/4120), [MoneyPrinterTurbo (150.9K★)](https://github.com/harry0703/MoneyPrinterTurbo/pull/2003), [Chinese Indie Dev (63K★)](https://github.com/1c7/chinese-independent-developer/pull/2729) & [Fabric (45K★)](https://github.com/danielmiessler/Fabric/pull/2497)** | **Merged (Native)** | First-class Ainestra Cloud setup & built-in providers merged upstream (`claw --model 'local/deepseek-v4-pro'`, MoneyPrinterTurbo WebUI/TOML, `fabric --setup`, Programmer Edition directory) |
 | **[ComfyUI-Manager (17.2K★)](https://github.com/Comfy-Org/ComfyUI-Manager/pull/3804), [FunClip (6.7K★)](https://github.com/modelscope/FunClip/pull/281), [OpenConnector (6.5K★)](https://github.com/oomol-lab/open-connector/pull/1227) & [DeepChat](https://github.com/ThinkInAIXYZ/deepchat/pull/2793)** | **Merged (Native)** | 1-click official ComfyUI-Manager install (`comfyui-ainestra-nodes v1.1.1`), 10-action async multimodal studio in OpenConnector, plus native presets in FunClip & DeepChat |
-| **[Official Dify Plugin Marketplace](https://marketplace.dify.ai/plugins/athrunchen/ainestra) & [Hermes Agent Plugin `v1.0.1`](https://github.com/AthrunChen/hermes-provider-ainestra)** | **Live / Catalog PR** | Install `athrunchen/ainestra` directly inside Dify ([PR #4512 merged](https://github.com/langgenius/dify-plugins/pull/4512); `v1.2.0` [#4521](https://github.com/langgenius/dify-plugins/pull/4521) + Multimodal [#4518](https://github.com/langgenius/dify-plugins/pull/4518)); pure `hermes_sdk` plugin submitted to `276.5K★` [NousResearch/hermes-agent#177076](https://github.com/NousResearch/hermes-agent/pull/177076) |
+| **[Official Dify Marketplace](https://marketplace.dify.ai/plugins/athrunchen/ainestra), [Hermes Plugin `v1.0.1`](https://github.com/AthrunChen/hermes-provider-ainestra) & [SillyTavern `v1.0.0`](https://github.com/AthrunChen/sillytavern-ainestra-cloud)** | **Live / Verified** | Dify [`#4512` merged](https://github.com/langgenius/dify-plugins/pull/4512) (`v1.2.0` [#4521](https://github.com/langgenius/dify-plugins/pull/4521) + Multimodal [#4518](https://github.com/langgenius/dify-plugins/pull/4518)); `hermes_sdk` plugin **maintainer `VERIFIED + LGTM`** on `276.6K★` [NousResearch/hermes-agent#177076](https://github.com/NousResearch/hermes-agent/pull/177076); 1-click SillyTavern `1.20+` Custom Provider API v1 extension (`sillytavern-ainestra-cloud`) |
 | **[Official Global MCP Registry (5 Live) & 5/5 Multi-Arch GHCR Docker](https://registry.modelcontextprotocol.io/v0.1/servers?search=AthrunChen)** | **5 Live + Docker** | Published with SHA-256 `.mcpb` bundles, 5/5 Glama & `linux/amd64+arm64` GHCR containers (`v1.4.0` SSRF-hardened `ainestra-multimodal-mcp`, `prompt-cache-radar`, `mcp-tool-token-budget`, `hyperframes-ai-assets`, `toonflow-media-bridge`) |
-| **ToolSDK MCP Registry & Curated Directories (11 Merged Entries)** | **Merged & Live** | Listed in [ToolSDK MCP Registry (`#2480`/`#2489`)](https://github.com/toolsdk-ai/toolsdk-mcp-registry/pull/2480), [TensorBlock MCP Index](https://www.tensorblock.co/mcp/servers/github-athrunchen-prompt-cache-radar-3153826f), [Awesome MCP Servers](https://sagargupta.online/awesome-mcp-servers/), and [Awesome Agent Skills](https://sagargupta.online/awesome-skills/?q=HyperFrames%20AI%20Assets) |
+| **ToolSDK MCP Registry & Curated Directories (12 Merged Entries)** | **Merged & Live** | Listed in [ToolSDK MCP Registry (`#2480`/`#2489`)](https://github.com/toolsdk-ai/toolsdk-mcp-registry/pull/2480), [TensorBlock MCP Index](https://www.tensorblock.co/mcp/servers/github-athrunchen-prompt-cache-radar-3153826f), [Awesome MCP Servers](https://sagargupta.online/awesome-mcp-servers/), and [Awesome Agent Skills](https://sagargupta.online/awesome-skills/?q=HyperFrames%20AI%20Assets); active heavyweight PRs in [Pipecat (`#7728`)](https://github.com/pipecat-ai/pipecat/pull/7728), [CAMEL (`#4685`)](https://github.com/camel-ai/camel/pull/4685), [avante.nvim (`#3511`)](https://github.com/avante-corp/avante.nvim/pull/3511) & [OpenCodex (`#10303`)](https://github.com/lidge-jun/opencodex/pull/10303) |
 
 ---
 
