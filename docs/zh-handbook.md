@@ -30,22 +30,22 @@
 
 <!-- LIVE_BENCHMARKS_START -->
 
-> 实测时间（UTC）：`2026-12-28T00:47:04.186Z`｜协议路由探活：**10/10 PASS**｜缓存曲线工作负载：`50M 总输入 + 2M 输出 / 月`（复现命令：`npm run benchmark`）。
+> 实测时间（UTC）：`2026-12-28T03:44:42.003Z`｜协议路由探活：**10/10 PASS**｜缓存曲线工作负载：`50M 总输入 + 2M 输出 / 月`（复现命令：`npm run benchmark`）。
 
 ### 四协议与多模态透传实测（零凭据可复现）
 
 | 协议 / 能力 | 方法与路径 | 预期状态 | 实测状态 | 实测中位耗时 | 结果 |
 | --- | --- | :---: | :---: | :---: | :---: |
-| **Edge TLS Health** | `GET /health` | `200` | `200` | 725 ms | **PASS** |
-| **Public Pricing JSON** | `GET /api/v1/pricing/public` | `200` | `200` | 363 ms | **PASS** |
-| **OpenAI Chat Completions** | `GET /v1/models` | `401` | `401` | 332 ms | **PASS** |
-| **OpenAI Responses API** | `POST /v1/responses` | `401` | `401` | 339 ms | **PASS** |
-| **Anthropic Native Messages** | `POST /v1/messages` | `401` | `401` | 310 ms | **PASS** |
-| **Google Gemini v1beta** | `POST /v1beta/models/gemini-3.8-flash:generateContent` | `401` | `401` | 312 ms | **PASS** |
-| **Image Generation API** | `POST /v1/images/generations` | `401` | `401` | 334 ms | **PASS** |
-| **Async Video Estimate** | `POST /v1/videos/estimate` | `401` | `401` | 333 ms | **PASS** |
-| **Async Music API** | `POST /v1/music/generations` | `401` | `401` | 320 ms | **PASS** |
-| **Async 3D Mesh API** | `POST /v1/3d/generations` | `401` | `401` | 349 ms | **PASS** |
+| **Edge TLS Health** | `GET /health` | `200` | `200` | 639 ms | **PASS** |
+| **Public Pricing JSON** | `GET /api/v1/pricing/public` | `200` | `200` | 337 ms | **PASS** |
+| **OpenAI Chat Completions** | `GET /v1/models` | `401` | `401` | 287 ms | **PASS** |
+| **OpenAI Responses API** | `POST /v1/responses` | `401` | `401` | 300 ms | **PASS** |
+| **Anthropic Native Messages** | `POST /v1/messages` | `401` | `401` | 321 ms | **PASS** |
+| **Google Gemini v1beta** | `POST /v1beta/models/gemini-3.8-flash:generateContent` | `401` | `401` | 314 ms | **PASS** |
+| **Image Generation API** | `POST /v1/images/generations` | `401` | `401` | 326 ms | **PASS** |
+| **Async Video Estimate** | `POST /v1/videos/estimate` | `401` | `401` | 334 ms | **PASS** |
+| **Async Music API** | `POST /v1/music/generations` | `401` | `401` | 315 ms | **PASS** |
+| **Async 3D Mesh API** | `POST /v1/3d/generations` | `401` | `401` | 282 ms | **PASS** |
 
 ### Prompt Cache 命中率成本曲线（0% → 50% → 80% → 90%，50M 输入 + 2M 输出/月）
 
@@ -86,8 +86,8 @@
 
 ---
 
-## 四、已合入官方生态直连入口（20 项上游合入已生效 · 502.5K★）
+## 四、已合入官方生态直连入口（24 项上游合入已生效 · 847.7K★）
 
-- **主流编码、视频与开源应用（原生合入）**：已正式合入 [Claw Code（194K★，#4120）](https://github.com/ultraworkers/claw-code/pull/4120)、[MoneyPrinterTurbo（150.9K★，#2003）](https://github.com/harry0703/MoneyPrinterTurbo/pull/2003)、[中国独立开发者程序员版（63K★，#2729）](https://github.com/1c7/chinese-independent-developer/pull/2729)、[Fabric（45K★，#2497）](https://github.com/danielmiessler/Fabric/pull/2497)、[阿里魔搭 FunClip（6.7K★，#281）](https://github.com/modelscope/FunClip/pull/281)、[OpenConnector（6.5K★，#1227）](https://github.com/oomol-lab/open-connector/pull/1227) 与 [DeepChat（#2793）](https://github.com/ThinkInAIXYZ/deepchat/pull/2793)，填入 API Key 即可原生直连；完整生态索引见 [Ainestra Cloud 生态中心](https://ainestracloud.com/zh-hans/ecosystem/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook)。
-- **官方插件市场与扩展（Dify / ComfyUI-Manager / Hermes Agent / SillyTavern）**：已上架 [Dify 插件市场 `athrunchen/ainestra`](https://marketplace.dify.ai/plugins/athrunchen/ainestra)（[`#4512`](https://github.com/langgenius/dify-plugins/pull/4512) 已合入）、正式合入 [ComfyUI-Manager（17.2K★，#3804 一键安装）](https://github.com/Comfy-Org/ComfyUI-Manager/pull/3804)，发布纯 `hermes_sdk` 插件 [`hermes-provider-ainestra v1.0.1`](https://github.com/AthrunChen/hermes-provider-ainestra)（`276.6K★` [`#177076`](https://github.com/NousResearch/hermes-agent/pull/177076) 获维护者 `VERIFIED + LGTM`）与 SillyTavern 1.20+ 一键扩展 [`sillytavern-ainestra-cloud v1.0.0`](https://github.com/AthrunChen/sillytavern-ainestra-cloud)。
-- **全球官方 MCP 注册表（5 项）、ToolSDK 与 5/5 多架构公开 GHCR 镜像**：`ainestra-multimodal-mcp v1.4.0`（安全加固 + Glama A 级）、`prompt-cache-radar`、`mcp-tool-token-budget`、`hyperframes-ai-assets v1.2.0`、`toonflow-media-bridge` 全线覆盖 [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/v0.1/servers?search=AthrunChen)、Glama 与多架构容器，并已合入 [ToolSDK MCP Registry（#2480/#2489）](https://github.com/toolsdk-ai/toolsdk-mcp-registry/pull/2480)、TensorBlock 与 Awesome MCP/Skills；最新重型框架 PR 含 [Pipecat（#7728）](https://github.com/pipecat-ai/pipecat/pull/7728)、[CAMEL（#4685）](https://github.com/camel-ai/camel/pull/4685)、[avante.nvim（#3511）](https://github.com/avante-corp/avante.nvim/pull/3511) 与 [OpenCodex（#10303）](https://github.com/lidge-jun/opencodex/pull/10303)。
+- **主流编码、视频与开源应用（原生合入）**：已正式合入 [Hermes Agent（276.7K★，#177076，`hermes plugins install ainestra`）](https://github.com/NousResearch/hermes-agent/pull/177076)、[Claw Code（194K★，#4120）](https://github.com/ultraworkers/claw-code/pull/4120)、[MoneyPrinterTurbo（150.9K★，#2003）](https://github.com/harry0703/MoneyPrinterTurbo/pull/2003)、[gpt4free（67.3K★，#3702）](https://github.com/xtekky/gpt4free/pull/3702)、[中国独立开发者程序员版（63K★，#2729）](https://github.com/1c7/chinese-independent-developer/pull/2729)、[Fabric（45K★，#2497）](https://github.com/danielmiessler/Fabric/pull/2497)、[阿里魔搭 FunClip（6.7K★，#281）](https://github.com/modelscope/FunClip/pull/281)、[OpenConnector（6.5K★，#1227）](https://github.com/oomol-lab/open-connector/pull/1227) 与 [DeepChat（#2793）](https://github.com/ThinkInAIXYZ/deepchat/pull/2793)，填入 API Key 即可原生直连；完整生态索引见 [Ainestra Cloud 生态中心](https://ainestracloud.com/zh-hans/ecosystem/?utm_source=github&utm_medium=oss&utm_campaign=ai-api-pricing-and-coding-agent-handbook)。
+- **官方插件市场与扩展（Dify 双插件 / ComfyUI-Manager / SillyTavern）**：已双双上架官方 Dify 插件市场 — [模型供应商 `athrunchen/ainestra v1.2.0`](https://marketplace.dify.ai/plugins/athrunchen/ainestra)（20 款前沿模型，[`#4512`](https://github.com/langgenius/dify-plugins/pull/4512)/[`#4521`](https://github.com/langgenius/dify-plugins/pull/4521) 已合入）与 [多模态工具 `athrunchen/ainestra_multimodal`](https://marketplace.dify.ai/plugins/athrunchen/ainestra_multimodal)（[`#4518`](https://github.com/langgenius/dify-plugins/pull/4518) 已合入），正式合入 [ComfyUI-Manager（17.2K★，#3804 一键安装）](https://github.com/Comfy-Org/ComfyUI-Manager/pull/3804)，并推出 SillyTavern 1.20+ 一键扩展 [`sillytavern-ainestra-cloud v1.0.0`](https://github.com/AthrunChen/sillytavern-ainestra-cloud)。
+- **全球官方 MCP 注册表（5 项）、ToolSDK 与 5/5 多架构公开 GHCR 镜像**：`ainestra-multimodal-mcp v1.4.0`（安全加固 + Glama A 级）、`prompt-cache-radar`、`mcp-tool-token-budget`、`hyperframes-ai-assets v1.2.0`、`toonflow-media-bridge` 全线覆盖 [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/v0.1/servers?search=AthrunChen)、Glama 与多架构容器，并已合入 [ToolSDK MCP Registry（#2480/#2489）](https://github.com/toolsdk-ai/toolsdk-mcp-registry/pull/2480)、TensorBlock 与 Awesome MCP/Skills；待合入重型 PR 含 [OmniRoute（#24254）](https://github.com/cheaper-inference/OmniRoute/pull/24254)、[RAGFlow（#24249）](https://github.com/infiniflow/ragflow/pull/24249)、[Pipecat（#7728）](https://github.com/pipecat-ai/pipecat/pull/7728)、[CAMEL（#4685）](https://github.com/camel-ai/camel/pull/4685) 与 [OpenCodex（#10303）](https://github.com/lidge-jun/opencodex/pull/10303)。

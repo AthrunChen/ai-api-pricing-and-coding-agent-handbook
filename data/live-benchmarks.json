@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "measured_at_utc": "2026-12-28T00:47:04.186Z",
+  "measured_at_utc": "2026-12-28T03:44:42.003Z",
   "catalog_updated_at": "2026-12-26T07:56:05.931925447Z",
   "methodology": {
     "protocol_probes": "Zero-credential HTTPS probes (2 samples each) verifying TLS edge reachability (HTTP 200) and native multi-protocol auth gates (HTTP 401 without API key) across OpenAI Chat, OpenAI Responses, Anthropic Messages, Google Gemini v1beta, and async Image/Video/Music/3D routes.",
@@ -21,7 +21,7 @@
       "expected_status": 200,
       "observed_status": 200,
       "pass": true,
-      "median_ms": 725,
+      "median_ms": 639,
       "note": "Unauthenticated edge health check"
     },
     {
@@ -32,7 +32,7 @@
       "expected_status": 200,
       "observed_status": 200,
       "pass": true,
-      "median_ms": 363,
+      "median_ms": 337,
       "note": "Machine-readable public model pricing feed"
     },
     {
@@ -43,7 +43,7 @@
       "expected_status": 401,
       "observed_status": 401,
       "pass": true,
-      "median_ms": 332,
+      "median_ms": 287,
       "note": "Bearer auth gate verified (401 without key)"
     },
     {
@@ -54,7 +54,7 @@
       "expected_status": 401,
       "observed_status": 401,
       "pass": true,
-      "median_ms": 339,
+      "median_ms": 300,
       "note": "Native Responses route verified (401 without key)"
     },
     {
@@ -65,7 +65,7 @@
       "expected_status": 401,
       "observed_status": 401,
       "pass": true,
-      "median_ms": 310,
+      "median_ms": 321,
       "note": "Claude Code native Messages route verified (401 without key)"
     },
     {
@@ -76,7 +76,7 @@
       "expected_status": 401,
       "observed_status": 401,
       "pass": true,
-      "median_ms": 312,
+      "median_ms": 314,
       "note": "Gemini native generateContent route verified (401 without key)"
     },
     {
@@ -87,7 +87,7 @@
       "expected_status": 401,
       "observed_status": 401,
       "pass": true,
-      "median_ms": 334,
+      "median_ms": 326,
       "note": "OpenAI-compatible image route verified (401 without key)"
     },
     {
@@ -98,7 +98,7 @@
       "expected_status": 401,
       "observed_status": 401,
       "pass": true,
-      "median_ms": 333,
+      "median_ms": 334,
       "note": "Pre-flight video cost estimator route verified (401 without key)"
     },
     {
@@ -109,7 +109,7 @@
       "expected_status": 401,
       "observed_status": 401,
       "pass": true,
-      "median_ms": 320,
+      "median_ms": 315,
       "note": "Suno/FlowMusic/MiniMax route verified (401 without key)"
     },
     {
@@ -120,7 +120,7 @@
       "expected_status": 401,
       "observed_status": 401,
       "pass": true,
-      "median_ms": 349,
+      "median_ms": 282,
       "note": "Tripo/Hitem3D/Trellis route verified (401 without key)"
     }
   ],
